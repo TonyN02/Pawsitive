@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Paw'Sitive</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#F3F0E8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paw'Sitive">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F0E8;--bg2:#ECE8DE;--card:#FFFFFF;--card2:#F7F4EE;--line:rgba(23,25,35,.08);
+  --txt:#15171C;--mut:#6B6F7B;--dim:#A3A6AE;--ink:#15171C;
+  --green:#1E9E6A;--red:#E0533D;--blue:#2F5BEA;--amber:#E8A33D;--violet:#7A5AF8;--pink:#D9558C;--orange:#EE7B3A;
+  --r:22px;--sh:0 1px 2px rgba(23,25,35,.04),0 8px 24px rgba(23,25,35,.06);
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:light}
+html,body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;font-size:15px}
+body{min-height:100vh;overscroll-behavior-y:contain}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.num{font-variant-numeric:tabular-nums}
+.serif{font-family:'Fraunces',Georgia,serif;letter-spacing:-.01em}
+.wrap{max-width:760px;margin:0 auto;padding:calc(14px + var(--safe-t)) 16px calc(110px + var(--safe-b))}
+/* header */
+.top{display:flex;align-items:center;gap:12px;margin:4px 2px 16px}
+.logo{width:42px;height:42px;border-radius:14px;background:var(--ink);display:grid;place-items:center;flex:0 0 auto}
+.logo svg{width:24px;height:24px}
+.top h1{font-family:'Fraunces',Georgia,serif;font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
+.top p{font-size:12.5px;color:var(--mut);margin-top:2px}
+.top .grow{flex:1;min-width:0}
+.ib{width:42px;height:42px;border-radius:14px;border:0;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+.ib svg{width:20px;height:20px}
+.spin svg{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* cards */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:14px}
+.card.flat{box-shadow:none;background:transparent;padding:0}
+.ct{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ct h2{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.ct a,.lk{font-size:13px;font-weight:600;color:var(--mut);text-decoration:none;background:none;border:0;padding:4px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--mut);white-space:nowrap}
+.pill.g{background:rgba(30,158,106,.1);color:var(--green)}
+.pill.o{background:rgba(232,163,61,.14);color:#B87412}
+.pill.r{background:rgba(224,83,61,.1);color:var(--red)}
+.pill.b{background:rgba(47,91,234,.09);color:var(--blue)}
+.pill.k{background:rgba(23,25,35,.06);color:var(--mut)}
+.empty{color:var(--mut);font-size:14px;padding:14px 4px;text-align:center}
+.muted{color:var(--mut)}
+.small{font-size:12.5px}
+.hello{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+/* rows */
+.row{display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:14px;cursor:pointer;position:relative}
+.row:active{background:rgba(23,25,35,.04)}
+.row+.row{border-top:1px solid var(--line)}
+.row .n{flex:1;min-width:0}
+.row .n b{display:block;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .n small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .a{font-weight:700;text-align:right;white-space:nowrap;font-size:14.5px}
+.row .a small{display:block;font-size:11.5px;font-weight:600;margin-top:3px}
+.chev{color:var(--dim);font-size:18px;flex:0 0 auto}
+.tm{width:50px;flex:0 0 auto;text-align:right;font-weight:700;font-size:14px;line-height:1.2}
+.tm small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
+.bar{width:5px;align-self:stretch;border-radius:5px;flex:0 0 auto;min-height:34px}
+.row.done{opacity:.45}
+.row.next{background:rgba(23,25,35,.035)}
+.row.next:before{content:'Prochaine';position:absolute;right:30px;top:8px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--green)}
+.av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;flex:0 0 auto;font-weight:800;color:#fff}
+.tags{display:inline-flex;gap:4px;margin-left:6px;vertical-align:1px}
+.tg{font-size:11px}
+/* kpis */
+.k4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kp{background:var(--card2);border-radius:16px;padding:12px 14px}
+.kp span{font-size:12px;color:var(--mut);font-weight:600;display:flex;align-items:center;gap:6px}
+.kp span i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.kp b{display:block;font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:600;margin-top:4px;white-space:nowrap}
+.kp small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.big{font-family:'Fraunces',Georgia,serif;font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.formule{font-size:12.5px;color:var(--mut);line-height:1.6;margin-top:10px}
+.formule b{color:var(--txt);font-weight:600}
+/* month nav */
+.mnav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.mnav .lab{flex:1;text-align:center;font-family:'Fraunces',Georgia,serif;font-size:21px;font-weight:600;text-transform:capitalize}
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:5px;height:120px;margin-top:6px}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;height:100%;justify-content:flex-end}
+.chart .bb{width:100%;max-width:26px;display:flex;flex-direction:column;justify-content:flex-end;height:92px;position:relative}
+.chart .bb i{display:block;border-radius:6px 6px 3px 3px;background:rgba(30,158,106,.28);min-height:2px}
+.chart .bb em{position:absolute;left:50%;transform:translate(-50%,50%);width:8px;height:8px;border-radius:50%;background:var(--ink);border:2px solid #fff}
+.chart .c.on .bb i{background:var(--green)}
+.chart .c span{font-size:10px;color:var(--mut);font-weight:600}
+.chart .c.on span{color:var(--txt);font-weight:800}
+.lg{display:flex;gap:14px;font-size:11.5px;color:var(--mut);margin-top:10px}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* chips / segments */
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:0;background:var(--card);box-shadow:var(--sh);color:var(--mut);padding:8px 13px;border-radius:12px;font-size:13px;font-weight:650;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:#fff}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.seg{display:flex;background:var(--bg2);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:11px;font-weight:650;font-size:13.5px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--txt);box-shadow:0 1px 4px rgba(23,25,35,.08)}
+/* day groups */
+.day{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:18px 6px 8px;display:flex;justify-content:space-between}
+.day:first-child{margin-top:4px}
+.day.today{color:var(--green)}
+.task{display:flex;align-items:center;gap:10px;padding:9px 6px;font-size:13.5px;color:var(--mut);font-style:italic}
+/* todo */
+.ck{width:26px;height:26px;border-radius:9px;border:2px solid var(--dim);background:#fff;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:900}
+.ck.p1{border-color:var(--red)}.ck.p2{border-color:var(--amber)}
+.ck.on{background:var(--green);border-color:var(--green)}
+.grp{font-size:13px;font-weight:800;margin:16px 6px 6px;display:flex;align-items:center;gap:8px}
+.grp:first-child{margin-top:2px}
+.grp .cnt{font-size:12px;color:var(--mut);font-weight:600}
+/* alerts */
+.al{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(224,83,61,.07);color:#B03A27;font-size:13px;font-weight:600;line-height:1.4}
+.al+.al{margin-top:8px}
+.al.o{background:rgba(232,163,61,.12);color:#9A600C}
+.al.b{background:rgba(47,91,234,.07);color:#2343B0}
+.al.g{background:rgba(30,158,106,.09);color:#16784F}
+/* tabbar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(243,240,232,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b))}
+.tabbar .in{max-width:760px;margin:0 auto;display:flex}
+.tabbar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--dim);font-size:10.5px;font-weight:700;position:relative}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button.on{color:var(--ink)}
+.tabbar .bdg{position:absolute;top:2px;left:50%;margin-left:6px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.fab{position:fixed;right:max(18px,calc(50% - 362px));bottom:calc(84px + var(--safe-b));width:58px;height:58px;border-radius:20px;border:0;background:var(--ink);color:#fff;font-size:30px;font-weight:500;box-shadow:0 14px 34px rgba(23,25,35,.3);z-index:41;display:grid;place-items:center}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(15,16,20,.45);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:760px;margin:0 auto;background:var(--bg);border-radius:26px 26px 0 0;max-height:92vh;overflow:auto;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding:0 16px calc(24px + var(--safe-b));overscroll-behavior:contain}
+.sheet.on{transform:none}
+.sh-h{position:sticky;top:0;background:var(--bg);padding:10px 0 10px;z-index:2;display:flex;align-items:center;gap:10px}
+.sh-h:before{content:'';position:absolute;top:6px;left:50%;width:40px;height:4px;border-radius:2px;background:rgba(23,25,35,.15);transform:translateX(-50%)}
+.sh-h h3{flex:1;font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:600;margin-top:12px;line-height:1.15;min-width:0}
+.sh-h .ib{margin-top:12px;box-shadow:none;background:var(--card)}
+.sec{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--sh)}
+.sec h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:800;margin-bottom:8px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px;border-top:1px solid var(--line)}
+.kv:first-of-type{border-top:0}
+.kv span{color:var(--mut)}
+.kv b{font-weight:650;text-align:right}
+.kv.tot{font-size:15.5px}
+.kv.tot b{font-weight:800}
+.txt{font-size:14px;line-height:1.5;white-space:pre-wrap}
+.fld{margin-bottom:10px}
+.fld>span{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.btn{border:0;background:var(--card);box-shadow:var(--sh);border-radius:14px;height:46px;padding:0 16px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--txt)}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.grn{background:var(--green);color:#fff}
+.btn.full{width:100%}
+.btn.sm{height:38px;font-size:13px;padding:0 12px;border-radius:12px}
+.btn.dng{color:var(--red);box-shadow:none;background:transparent}
+.btn[disabled]{opacity:.5}
+.acts .btn{flex:1 1 auto}
+/* forms */
+.f{display:block;margin-bottom:12px}
+.f label{display:block;font-size:12.5px;font-weight:650;color:var(--mut);margin:0 0 5px 2px}
+.f input,.f select,.f textarea{width:100%;height:48px;border-radius:14px;border:1.5px solid transparent;background:var(--card);box-shadow:var(--sh);padding:0 14px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236B6F7B' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px}
+.f textarea{height:auto;min-height:84px;padding:12px 14px;resize:vertical;line-height:1.45}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:rgba(23,25,35,.35)}
+.f .hint{font-size:12px;color:var(--mut);margin:5px 2px 0}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qk{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.qk button{border:0;background:var(--bg2);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:650;color:var(--mut)}
+.qk button.on{background:var(--ink);color:#fff}
+.legend{font-size:12px;color:var(--mut);margin:-4px 2px 12px}
+.sumbox{background:var(--card2);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-bottom:12px}
+.sumbox b{font-weight:750}
+.warn{color:var(--red);font-weight:650}
+.gap{height:8px}
+details.more{margin:4px 0 12px}
+details.more summary{font-size:13px;font-weight:700;color:var(--mut);cursor:pointer;padding:6px 2px;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+/* menu */
+.menu .row{padding:14px 6px}
+.menu .row .ic{width:38px;height:38px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--red)}
+/* connect */
+.cx{position:fixed;inset:0;background:var(--bg);z-index:90;display:none;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.cx.on{display:flex}
+.cxb{width:100%;max-width:420px;text-align:center}
+.cxb h3{font-family:'Fraunces',Georgia,serif;font-size:32px;font-weight:600;margin:14px 0 6px}
+.cxb .f{text-align:left}
+.cxp{color:var(--mut);font-size:14px;margin-bottom:22px;line-height:1.5}
+.cxe{color:var(--red);font-size:13px;min-height:18px;margin:2px 0 12px;text-align:left;line-height:1.4}
+.load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:85}
+.load .sp{width:38px;height:38px;border-radius:50%;border:3px solid rgba(23,25,35,.1);border-top-color:var(--ink);animation:sp .8s linear infinite}
+.qr{display:grid;place-items:center;background:#fff;border-radius:18px;padding:14px;margin:6px auto 12px;width:max-content}
+.qr svg{display:block;width:220px;height:220px}
+.off{font-size:12px;color:#9A600C;background:rgba(232,163,61,.14);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-weight:600}
+@media (min-width:700px){.k4.k6{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="load" id="load"><div class="sp"></div></div>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><ellipse cx="6.2" cy="9.6" rx="2.1" ry="2.6"/><ellipse cx="10" cy="5.9" rx="2.1" ry="2.7"/><ellipse cx="14.4" cy="5.9" rx="2.1" ry="2.7"/><ellipse cx="18.1" cy="9.7" rx="2.1" ry="2.6"/><path d="M12.2 11.2c-2.8 0-6.1 3.8-6.1 6.4 0 1.8 1.4 2.6 3 2.6 1.3 0 2-.6 3.1-.6s1.8.6 3.1.6c1.6 0 3-.8 3-2.6 0-2.6-3.3-6.4-6.1-6.4z"/></svg></div>
+    <div class="grow"><h1 id="ttl">Paw'Sitive</h1><p id="sub">Chargement…</p></div>
+    <button class="ib" id="rf" onclick="rafraichir()" title="Actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+    <button class="ib" onclick="ouvrirMenu()" title="Réglages"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </div>
+  <div id="offline"></div>
+  <main id="main"></main>
+</div>
+
+<button class="fab" id="fab" onclick="ouvrirAjout()" title="Ajouter">+</button>
+
+<nav class="tabbar"><div class="in" id="tabbar">
+  <button data-t="jour" onclick="onglet('jour')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Aujourd'hui</button>
+  <button data-t="planning" onclick="onglet('planning')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Planning</button>
+  <button data-t="argent" onclick="onglet('argent')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5"/><path d="M4 10h9M4 14h9"/></svg>Argent</button>
+  <button data-t="afaire" onclick="onglet('afaire')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>À faire<span class="bdg" id="bdg" style="display:none"></span></button>
+  <button data-t="fiches" onclick="onglet('fiches')"><svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6.2" cy="9.6" rx="2" ry="2.5"/><ellipse cx="10" cy="5.9" rx="2" ry="2.6"/><ellipse cx="14.4" cy="5.9" rx="2" ry="2.6"/><ellipse cx="18.1" cy="9.7" rx="2" ry="2.5"/><path d="M12.2 11.2c-2.8 0-6.1 3.8-6.1 6.4 0 1.8 1.4 2.6 3 2.6 1.3 0 2-.6 3.1-.6s1.8.6 3.1.6c1.6 0 3-.8 3-2.6 0-2.6-3.3-6.4-6.1-6.4z"/></svg>Fiches</button>
+</div></nav>
+
+<div class="ov" id="ov" onclick="fermer()"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<div class="cx" id="cx"><div class="cxb">
+  <div class="logo" style="margin:0 auto;width:68px;height:68px;border-radius:22px"><svg viewBox="0 0 24 24" fill="#fff" style="width:36px;height:36px"><ellipse cx="6.2" cy="9.6" rx="2.1" ry="2.6"/><ellipse cx="10" cy="5.9" rx="2.1" ry="2.7"/><ellipse cx="14.4" cy="5.9" rx="2.1" ry="2.7"/><ellipse cx="18.1" cy="9.7" rx="2.1" ry="2.6"/><path d="M12.2 11.2c-2.8 0-6.1 3.8-6.1 6.4 0 1.8 1.4 2.6 3 2.6 1.3 0 2-.6 3.1-.6s1.8.6 3.1.6c1.6 0 3-.8 3-2.6 0-2.6-3.3-6.4-6.1-6.4z"/></svg></div>
+  <h3>Paw'Sitive</h3>
+  <p class="cxp">Relie l'appli au Google Sheets. À faire une seule fois.<br>Le plus simple : ouvrir le <b>lien de connexion</b> ou scanner le QR code.</p>
+  <div class="f"><label>Adresse du script (se termine par /exec)</label><input id="cxU" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div class="f"><label>Clé de l'appli</label><input id="cxK" placeholder="Colle la clé ici" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <p class="cxe" id="cxE"></p>
+  <button class="btn pri full" id="cxB" style="height:52px;font-size:15px" onclick="connecter()">Se connecter</button>
+  <button class="btn full" id="cxF" style="margin-top:10px;box-shadow:none;background:none;color:var(--mut);display:none" onclick="document.getElementById('cx').classList.remove('on')">Fermer</button>
+</div></div>
+
+<script>
+"use strict";
+/* ───────── constantes ───────── */
+const CFGK = "pawCfg", CACHEK = "pawData", TABK = "pawTab";
+const COULEURS = ['#C2185B','#1565C0','#2E7D32','#E65100','#6A1B9A','#00838F','#AD1457','#4E342E','#283593','#558B2F'];
+const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const MAB = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const JAB = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+const TITRES = { jour: "Aujourd'hui", planning: "Planning", argent: "Argent", afaire: "À faire", fiches: "Fiches" };
+
+let D = null, TAB = "jour", LASTF = 0, BUSY = false;
+let MO = null;                                   // mois affiché dans Argent : "2026-12"
+let PL = { mode: "avenir", jours: 21, animal: "" };
+let AR = { filtre: "mois" };
+let FI = { vue: "animaux", q: "" };
+let FAITS_OUVERTS = false;
+try { TAB = localStorage.getItem(TABK) || "jour"; } catch (e) {}
+if (!TITRES[TAB]) TAB = "jour";
+
+/* ───────── outils ───────── */
+const $ = id => document.getElementById(id);
+const jsq = s => esc(JSON.stringify(String(s == null ? "" : s)));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nb = x => (typeof x === "number" && isFinite(x) ? x : 0);
+const estNb = x => typeof x === "number" && isFinite(x);
+function eur(v, force2) {
+  v = nb(v);
+  const r = Math.round(v * 100) / 100;
+  const d = force2 || Math.abs(r % 1) > 0.001 ? 2 : 0;
+  return (r < 0 ? "−" : "") + Math.abs(r).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " €";
+}
+const pad = n => String(n).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const auj = () => iso(new Date());
+const parse = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
+const addJ = (s, k) => { const d = parse(s); d.setDate(d.getDate() + k); return iso(d); };
+const ecart = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const ym = s => { if (!s) return 0; const [y, m] = s.split("-").map(Number); return y * 12 + m; };
+const moisDe = s => (s ? s.slice(0, 7) : "");
+const addM = (m, k) => { let [y, mm] = m.split("-").map(Number); mm += k; while (mm < 1) { mm += 12; y--; } while (mm > 12) { mm -= 12; y++; } return y + "-" + pad(mm); };
+const moisLab = m => { const [y, mm] = m.split("-").map(Number); return MOIS[mm - 1] + " " + y; };
+function dCourt(s) { if (!s) return ""; const d = parse(s); return JAB[d.getDay()] + " " + d.getDate() + " " + MAB[d.getMonth()]; }
+function dNum(s) { if (!s) return ""; const [y, m, d] = s.split("-"); return d + "/" + m + "/" + y; }
+function dLong(s) { const d = parse(s); return JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()]; }
+function dRel(s) {
+  const k = ecart(auj(), s);
+  if (k === 0) return "Aujourd'hui";
+  if (k === 1) return "Demain";
+  if (k === -1) return "Hier";
+  return dCourt(s);
+}
+function periode(a, b) {
+  if (!a) return "";
+  if (!b || a === b) return dCourt(a);
+  const da = parse(a), db = parse(b);
+  if (da.getMonth() === db.getMonth() && da.getFullYear() === db.getFullYear()) return "du " + da.getDate() + " au " + db.getDate() + " " + MAB[db.getMonth()];
+  return "du " + da.getDate() + " " + MAB[da.getMonth()] + " au " + db.getDate() + " " + MAB[db.getMonth()];
+}
+const hm = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+
+// Une couleur par animal, comme dans l'onglet Calendrier du fichier
+function ordreAnimaux() {
+  const o = {};
+  (D ? D.animaux : []).forEach(a => { const k = String(a.nom).trim().toLowerCase(); if (k && !(k in o)) o[k] = a.r - 5; });
+  return o;
+}
+let ORDRE = {};
+function couleur(cle) {
+  const k = String(cle || "").trim().toLowerCase();
+  if (k in ORDRE) return COULEURS[ORDRE[k] % COULEURS.length];
+  let h = 0;
+  for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 9973;
+  return COULEURS[h % COULEURS.length];
+}
+const couleurVisite = v => couleur((v.animal || v.client || v.titre).split(", ")[0]);
+
+// Téléphones
+function telBrut(t) {
+  let s = String(t || "").replace(/[^\d+]/g, "");
+  if (!s) return "";
+  if (s.startsWith("+")) return s;
+  if (s.startsWith("33") && s.length === 11) return "+" + s;
+  if (s.length === 9 && /^[1-9]/.test(s)) return "+33" + s;
+  if (s.startsWith("0") && s.length === 10) return "+33" + s.slice(1);
+  return s;
+}
+function telJoli(t) {
+  const b = telBrut(t);
+  if (b.startsWith("+33") && b.length === 12) return ("0" + b.slice(3)).replace(/(\d{2})(?=\d)/g, "$1 ").trim();
+  return String(t || "");
+}
+const RE_TEL = /(?:\+33\s?|0)[1-9](?:[\s.\-]?\d{2}){4}/g;
+function lierTels(txt) {
+  return esc(txt).replace(RE_TEL, m => '<a href="tel:' + telBrut(m) + '" onclick="event.stopPropagation()">' + m + "</a>");
+}
+function adresseClient(c) { return c ? [c.adresse, c.cp, c.ville].filter(x => String(x).trim()).join(" ") : ""; }
+function lienMaps(c) { const a = adresseClient(c); return a ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(a + ", France") : ""; }
+
+const clientDe = nom => D.clients.find(c => c.nom.trim().toLowerCase() === String(nom || "").trim().toLowerCase());
+const animalDe = nom => D.animaux.find(a => a.nom.trim().toLowerCase() === String(nom || "").trim().toLowerCase());
+const animauxDe = txt => String(txt || "").split(/\s*,\s*|\s+et\s+/).map(animalDe).filter(Boolean);
+const emoji = t => ({ chien: "🐶", chat: "🐱", lapin: "🐰", nac: "🐹" }[norm(t)] || "🐾");
+
+/* ───────── calculs (mêmes règles que le Tableau de bord du fichier) ───────── */
+function statsMois(m) {
+  const k = ym(m + "-01");
+  let enc = 0, urssaf = 0, essence = 0, ca = 0, fixes = 0, vars = 0, pourb = 0, nbP = 0;
+  D.prestations.forEach(p => {
+    if (moisDe(p.dAcompte) === m) enc += nb(p.acompte);
+    if (moisDe(p.dSolde) === m) enc += nb(p.solde);
+    if (moisDe(p.debut) === m) {
+      urssaf += nb(p.urssaf); essence += nb(p.essence);
+      if (estNb(p.urssaf)) ca += nb(p.prix);
+      if (p.statut !== "Annulé") nbP++;
+    }
+    if (estNb(p.pourboire) && moisDe(p.dSolde || p.dAcompte || p.debut) === m) pourb += p.pourboire;
+  });
+  D.depenses.forEach(x => {
+    const mm = depMois(x);
+    if (!mm.m || k < mm.m || k > mm.n) return;
+    if (x.fv === "Fixe") fixes += mm.p; else if (x.fv === "Variable") vars += mm.p;
+  });
+  return { enc, urssaf, essence, ca, fixes, vars, pourb, nbP, reste: enc - urssaf - essence - fixes - vars };
+}
+function depMois(x) {
+  if (!x.date) return { m: 0, n: 0, p: 0 };
+  const m = x.debut ? ym(x.debut) : ym(x.date);
+  const n = x.fin ? ym(x.fin) : m;
+  const o = Math.max(1, n - m + 1);
+  return { m, n, p: nb(x.montant) / o, o };
+}
+function resteAEncaisser() { return D.prestations.reduce((s, p) => s + nb(p.reste), 0); }
+function alertes() {
+  const a = [];
+  D.prestations.forEach(p => { if (String(p.alerte).startsWith("⚠️")) a.push({ p, txt: p.alerte.replace(/^⚠️\s*/, "") }); });
+  D.animaux.forEach(n => { if (String(n.alerteTraitement).startsWith("⚠️")) a.push({ n, txt: n.nom + " : traitement — " + n.alerteTraitement.replace(/^⚠️\s*/, "") }); });
+  return a;
+}
+// Urgence d'un « à faire » (mêmes seuils que l'onglet À faire)
+function urgence(t) {
+  if (t.fait) return { k: 9, lab: "✅ Fait" };
+  if (!t.date) return { k: 5, lab: "⚪ Sans date" };
+  const e = ecart(auj(), t.date);
+  if (e < 0) return { k: 1, lab: "🔴 En retard" };
+  if (e === 0) return { k: 2, lab: "🟠 Aujourd'hui" };
+  if (e <= 2) return { k: 3, lab: "🟡 Bientôt" };
+  return { k: 4, lab: "🟢 Plus tard" };
+}
+const prioN = t => Number(String(t.prio || "3").charAt(0)) || 3;
+function trierTaches(l) {
+  return l.slice().sort((a, b) => urgence(a).k - urgence(b).k || String(a.date || "9").localeCompare(String(b.date || "9")) ||
+    prioN(a) - prioN(b) || String(a.heure || "99").localeCompare(String(b.heure || "99")));
+}
+function visitesDu(s) {
+  return D.visites.filter(v => v.d === s).sort((a, b) => (a.h === "Journée" ? "00" : a.h).localeCompare(b.h === "Journée" ? "00" : b.h));
+}
+function prestaDeVisite(v) {
+  const noms = v.animal.split(", ").map(x => x.toLowerCase());
+  return D.prestations.find(p => p.debut && p.debut <= v.d && (p.fin || p.debut) >= v.d &&
+    (p.animal.split(", ").some(a => noms.includes(a.toLowerCase())) || (v.client && p.client === v.client)) && p.statut !== "Annulé");
+}
+function statutPill(p) {
+  const s = p.statut;
+  if (s === "Payé") return '<span class="pill g">Payé</span>';
+  if (s === "Acompte versé") return '<span class="pill b">Acompte</span>';
+  if (s === "Annulé") return '<span class="pill k">Annulé</span>';
+  if (s === "En attente de paiement") return '<span class="pill o">En attente</span>';
+  return '<span class="pill k">' + (esc(s) || "Sans statut") + "</span>";
+}
+function prochaineFacture() {
+  const m = auj().slice(0, 7).replace("-", "");
+  let max = 0;
+  D.prestations.forEach(p => { const r = String(p.facture).match(/(\d+)\s*$/); if (r && /^F\d{6}-/.test(p.facture)) max = Math.max(max, Number(r[1])); });
+  return "F" + m + "-" + (max + 1);
+}
+
+/* ───────── données : API du script + clé ───────── */
+function cfg() { try { return JSON.parse(localStorage.getItem(CFGK) || "null"); } catch (e) { return null; } }
+function apiReel(a, d) {
+  const c = cfg();
+  if (!c) return Promise.reject(new Error("Appli pas connectée"));
+  const q = new URLSearchParams({ a: a, k: c.key });
+  if (d) q.set("d", JSON.stringify(d));
+  return fetch(c.url + (c.url.includes("?") ? "&" : "?") + q.toString(), { redirect: "follow" })
+    .then(r => { if (!r.ok) throw new Error("Le script ne répond pas (" + r.status + ")"); return r.json(); })
+    .then(j => { if (!j.ok) throw new Error(j.error || "Erreur"); return j.data; });
+}
+const api = (a, d) => (window.API_MOCK ? window.API_MOCK(a, d) : apiReel(a, d));
+function garder(d) { try { localStorage.setItem(CACHEK, JSON.stringify(d)); } catch (e) {} }
+
+function charger() {
+  lireLienConnexion();
+  let cache = null;
+  try { cache = JSON.parse(localStorage.getItem(CACHEK) || "null"); } catch (e) {}
+  if (!cfg() && !window.API_MOCK) { $("load").style.display = "none"; $("cx").classList.add("on"); return; }
+  if (cache && cache.prestations) { init(cache, true); $("load").style.display = "none"; }
+  rafraichir(!!cache);
+}
+function rafraichir(silencieux) {
+  if (BUSY) return;
+  BUSY = true; $("rf").classList.add("spin");
+  api("data").then(d => { garder(d); init(d); $("offline").innerHTML = ""; })
+    .catch(e => {
+      if (!D) { $("load").innerHTML = '<div class="cxb"><p class="cxe" style="text-align:center">⚠️ ' + esc(e.message) + '</p><button class="btn pri" onclick="location.reload()">Réessayer</button> <button class="btn" onclick="ouvrirConnexion()">Connexion</button></div>'; }
+      else { $("offline").innerHTML = '<div class="off">Hors connexion : dernières données du ' + esc(dhLisible(D.maintenant)) + ". " + esc(e.message) + "</div>"; if (!silencieux) toast(e.message, true); }
+    })
+    .finally(() => { BUSY = false; $("rf").classList.remove("spin"); $("load").style.display = D ? "none" : "grid"; });
+}
+function dhLisible(s) { if (!s) return ""; const [d, h] = s.split("T"); return dNum(d) + " à " + (h || ""); }
+
+function init(d, depuisCache) {
+  D = d; ORDRE = ordreAnimaux(); LASTF = Date.now();
+  if (!MO) MO = auj().slice(0, 7);
+  rendre();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && D && Date.now() - LASTF > 60000) rafraichir(true); });
+
+// Écriture : envoie, puis l'appli reçoit les données à jour du fichier
+function ecrire(a, d, btn) {
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = "Enregistrement…"; }
+  return api(a, d).then(r => { garder(r); init(r); toast(r.msg || "Enregistré"); return true; })
+    .catch(e => { toast(e.message, true); if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } return false; });
+}
+
+/* ───────── connexion ───────── */
+function lireLienConnexion() {
+  const m = location.hash.match(/[#&]c=([^&]+)/);
+  if (!m) return;
+  try {
+    const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
+    if (j.u && j.k) localStorage.setItem(CFGK, JSON.stringify({ url: j.u.trim(), key: j.k.trim() }));
+  } catch (e) {}
+  history.replaceState(null, "", location.pathname + location.search);
+}
+function lienConnexion() {
+  const c = cfg(); if (!c) return "";
+  const b = btoa(unescape(encodeURIComponent(JSON.stringify({ u: c.url, k: c.key })))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return location.origin + location.pathname + "#c=" + b;
+}
+function ouvrirConnexion() {
+  fermer();
+  const c = cfg() || {};
+  $("cxU").value = c.url || ""; $("cxK").value = c.key || ""; $("cxE").textContent = "";
+  $("cxF").style.display = D ? "" : "none";
+  $("cx").classList.add("on"); $("load").style.display = "none";
+}
+function connecter() {
+  const u = $("cxU").value.trim(), k = $("cxK").value.trim(), b = $("cxB");
+  if (!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u)) { $("cxE").textContent = "⚠️ L'adresse doit commencer par https://script.google.com/"; return; }
+  if (!k) { $("cxE").textContent = "⚠️ Colle la clé."; return; }
+  const avant = localStorage.getItem(CFGK);
+  localStorage.setItem(CFGK, JSON.stringify({ url: u, key: k }));
+  b.disabled = true; b.textContent = "Connexion…";
+  apiReel("data").then(d => { garder(d); init(d); $("cx").classList.remove("on"); $("load").style.display = "none"; toast("Connectée 🐾"); })
+    .catch(e => { if (avant) localStorage.setItem(CFGK, avant); else localStorage.removeItem(CFGK); $("cxE").textContent = "⚠️ " + e.message + " — vérifie l'adresse, la clé et que le déploiement est en accès « Tout le monde »."; })
+    .finally(() => { b.disabled = false; b.textContent = "Se connecter"; });
+}
+
+/* ───────── navigation ───────── */
+function onglet(t) {
+  TAB = t; try { localStorage.setItem(TABK, t); } catch (e) {}
+  window.scrollTo(0, 0); rendre();
+}
+function rendre() {
+  if (!D) return;
+  document.querySelectorAll("#tabbar [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === TAB));
+  $("ttl").textContent = TITRES[TAB];
+  const urg = D.afaire.filter(t => !t.fait && urgence(t).k <= 2).length;
+  $("bdg").style.display = urg ? "grid" : "none"; $("bdg").textContent = urg;
+  $("sub").innerHTML = sousTitre();
+  $("main").innerHTML = ({ jour: vueJour, planning: vuePlanning, argent: vueArgent, afaire: vueAfaire, fiches: vueFiches })[TAB]();
+  if (TAB === "fiches") { const q = $("fq"); if (q && FI.focus) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+}
+function sousTitre() {
+  const s = D.reglages.synchro || {};
+  if (String(s.texte).startsWith("⛔")) return '<span style="color:var(--red)">⛔ Synchro agenda en erreur</span>';
+  if (!s.quand) return "Synchro agenda pas encore lancée";
+  const min = (Date.now() - new Date(s.quand).getTime()) / 60000;
+  const h = s.quand.split("T")[1];
+  if (min > 30) return '<span style="color:#B87412">🟠 Agenda : rien depuis le ' + esc(dhLisible(s.quand)) + "</span>";
+  return "🟢 Agenda à jour · " + esc(h);
+}
+
+/* ───────── vue : Aujourd'hui ───────── */
+function ligneVisite(v, opts) {
+  opts = opts || {};
+  const an = animauxDe(v.animal);
+  const sante = an.some(a => a.medicament && a.medicament !== "-" || a.allergies && a.allergies !== "-") ? '<span class="tg">💊</span>' : "";
+  const fini = opts.jour === auj() && v.h !== "Journée" && (v.f || v.h) < hm();
+  const cls = "row" + (fini ? " done" : "") + (opts.next ? " next" : "");
+  const t = v.h === "Journée" ? '<div class="tm">Journée</div>' : '<div class="tm">' + esc(v.h) + "<small>" + esc(v.f) + "</small></div>";
+  return '<div class="' + cls + '" onclick="ficheVisite(\'' + v.d + "'," + D.visites.indexOf(v) + ')">' + t +
+    '<i class="bar" style="background:' + couleurVisite(v) + '"></i><div class="n"><b>' + esc(v.animal || v.titre) +
+    '<span class="tags">' + sante + "</span></b><small>" + esc([v.client, (v.service || "").replace("Visite ou balade ", "")].filter(Boolean).join(" · ")) +
+    '</small></div><span class="chev">›</span></div>';
+}
+function ligneTache(t, court) {
+  const u = urgence(t);
+  const sub = [t.date ? dRel(t.date) : "", t.heure, t.contact && t.contact !== "-" ? t.contact : "", court ? "" : t.canal].filter(Boolean).join(" · ");
+  return '<div class="row" onclick="formAfaire(' + t.r + ')"><button class="ck p' + prioN(t) + (t.fait ? " on" : "") +
+    '" onclick="event.stopPropagation();basculerFait(' + t.r + ',this)">' + (t.fait ? "✓" : "") + '</button><div class="n"><b>' + esc(t.quoi) +
+    "</b><small>" + esc(sub) + "</small></div>" + (u.k === 1 ? '<span class="pill r">En retard</span>' : u.k === 2 ? '<span class="pill o">Aujourd\'hui</span>' : "") + "</div>";
+}
+function vueJour() {
+  const j = auj(), vs = visitesDu(j), now = hm();
+  let iNext = vs.findIndex(v => v.h !== "Journée" && (v.f || v.h) >= now);
+  let h = '<div class="card"><div class="hello"><div><div class="serif" style="font-size:24px;font-weight:600">Bonjour Louise 🐾</div><div class="muted small" style="margin-top:3px;text-transform:capitalize">' + esc(dLong(j)) + '</div></div>' +
+    '<span class="pill ' + (vs.length ? "g" : "k") + '">' + (vs.length ? vs.length + " visite" + (vs.length > 1 ? "s" : "") : "Pas de visite") + "</span></div></div>";
+
+  h += '<div class="card"><div class="ct"><h2>Visites du jour</h2><button class="lk" onclick="onglet(\'planning\')">Planning ›</button></div>';
+  h += vs.length ? vs.map((v, i) => ligneVisite(v, { jour: j, next: i === iNext })).join("") : '<div class="empty">Pas de visite aujourd\'hui 🌿</div>';
+  const dm = visitesDu(addJ(j, 1));
+  if (dm.length) {
+    const noms = [...new Set(dm.map(v => v.animal || v.titre))];
+    h += '<div class="muted small" style="margin:10px 6px 0">Demain : <b style="color:var(--txt)">' + dm.length + " visite" + (dm.length > 1 ? "s" : "") + "</b> · " + esc(noms.join(", ")) + " · dès " + esc(dm[0].h) + "</div>";
+  }
+  h += "</div>";
+
+  const taches = trierTaches(D.afaire.filter(t => !t.fait));
+  const urg = taches.filter(t => urgence(t).k <= 3);
+  h += '<div class="card"><div class="ct"><h2>À faire</h2><button class="lk" onclick="onglet(\'afaire\')">Tout voir (' + taches.length + ") ›</button></div>";
+  h += urg.length ? urg.slice(0, 6).map(t => ligneTache(t, true)).join("") :
+    '<div class="empty">Rien d\'urgent ✨' + (taches[0] ? '<div class="small" style="margin-top:4px">Prochain : ' + esc(taches[0].quoi) + " · " + esc(dRel(taches[0].date)) + "</div>" : "") + "</div>";
+  h += "</div>";
+
+  const al = alertes();
+  if (al.length) {
+    h += '<div class="card"><div class="ct"><h2>À corriger</h2><span class="pill r">' + al.length + "</span></div>";
+    h += al.slice(0, 5).map(a => a.p ?
+      '<div class="row" onclick="fichePresta(' + a.p.r + ')"><div class="n"><b>' + esc(a.p.animal + " · " + (a.p.client || "?")) + '</b><small style="white-space:normal;color:#B03A27">' + esc(a.txt) + '</small></div><span class="chev">›</span></div>' :
+      '<div class="row" onclick="ficheAnimal(' + a.n.r + ')"><div class="n"><b>💊 ' + esc(a.n.nom) + '</b><small style="white-space:normal;color:#B03A27">' + esc(a.txt) + '</small></div><span class="chev">›</span></div>').join("");
+    if (al.length > 5) h += '<button class="lk" style="margin:8px 6px 0" onclick="AR.filtre=\'alertes\';onglet(\'argent\')">Voir les ' + al.length + " ›</button>";
+    h += "</div>";
+  }
+
+  const m = auj().slice(0, 7), s = statsMois(m), rae = resteAEncaisser();
+  h += '<div class="card" onclick="MO=\'' + m + '\';onglet(\'argent\')" style="cursor:pointer"><div class="ct"><h2>' + esc(MOIS[Number(m.slice(5)) - 1].replace(/^./, c => c.toUpperCase())) + '</h2><span class="lk">Argent ›</span></div><div class="k4">' +
+    kpi("Encaissé", eur(s.enc), "", "var(--green)") + kpi("Ce qui reste", '<span class="' + (s.reste < 0 ? "neg" : "pos") + '">' + eur(s.reste) + "</span>", "après URSSAF, essence et charges", "var(--ink)") +
+    kpi("À encaisser", eur(rae), "toutes les prestations", "var(--amber)") + kpi("URSSAF du mois", eur(s.urssaf), "sur " + eur(s.ca) + " de prestations", "var(--blue)") + "</div></div>";
+  return h;
+}
+function kpi(l, v, sub, c) { return '<div class="kp"><span><i style="background:' + c + '"></i>' + l + "</span><b class=\"num\">" + v + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>"; }
+
+/* ───────── vue : Planning ───────── */
+function vuePlanning() {
+  const j = auj(), passe = PL.mode === "passe";
+  const deb = passe ? addJ(j, -PL.jours) : j, fin = passe ? addJ(j, -1) : addJ(j, PL.jours - 1);
+  const dans = D.visites.filter(v => v.d >= deb && v.d <= fin);
+  const noms = {};
+  dans.forEach(v => (v.animal || v.titre).split(", ").forEach(n => { noms[n] = (noms[n] || 0) + 1; }));
+  let h = '<div class="seg"><button class="' + (!passe ? "on" : "") + '" onclick="PL.mode=\'avenir\';PL.jours=21;rendre()">À venir</button><button class="' + (passe ? "on" : "") + '" onclick="PL.mode=\'passe\';PL.jours=21;rendre()">Passées</button></div>';
+  h += '<div class="chips"><button class="chip' + (!PL.animal ? " on" : "") + '" onclick="PL.animal=\'\';rendre()">Tous</button>' +
+    Object.keys(noms).sort().map(n => '<button class="chip' + (PL.animal === n ? " on" : "") + '" onclick="PL.animal=' + jsq(n) + ';rendre()"><i style="background:' + couleur(n) + '"></i>' + esc(n) + "</button>").join("") + "</div>";
+  const garde = v => !PL.animal || (v.animal || v.titre).split(", ").includes(PL.animal);
+  const taches = D.afaire.filter(t => !t.fait && t.date >= deb && t.date <= fin && !PL.animal);
+  const jours = [];
+  for (let k = 0; k < PL.jours; k++) jours.push(passe ? addJ(j, -1 - k) : addJ(j, k));
+  let corps = "", n = 0;
+  jours.forEach(d => {
+    const vs = visitesDu(d).filter(garde), ts = taches.filter(t => t.date === d);
+    if (!vs.length && !ts.length) return;
+    n += vs.length;
+    corps += '<div class="day' + (d === j ? " today" : "") + '"><span>' + esc(d === j ? "Aujourd'hui · " + dCourt(d) : ecart(j, d) === 1 ? "Demain · " + dCourt(d) : dLong(d)) + "</span><span>" + (vs.length ? vs.length + " visite" + (vs.length > 1 ? "s" : "") : "") + "</span></div>";
+    corps += '<div class="card" style="padding:6px 10px;margin-bottom:6px">' + vs.map(v => ligneVisite(v, { jour: d })).join("") +
+      ts.map(t => '<div class="task" onclick="formAfaire(' + t.r + ')">🔔 ' + esc((t.heure ? t.heure + " " : "") + t.quoi) + "</div>").join("") + "</div>";
+  });
+  h += corps || '<div class="card"><div class="empty">' + (passe ? "Aucune visite sur cette période." : "Aucune visite prévue sur les " + PL.jours + " prochains jours.") + "</div></div>";
+  const limite = passe ? 62 : 120;
+  if (PL.jours < limite) h += '<button class="btn full" style="margin-top:8px" onclick="PL.jours=Math.min(' + limite + ',PL.jours+21);rendre()">Voir 3 semaines de plus</button>';
+  else h += '<p class="muted small" style="text-align:center;margin-top:10px">Pour aller plus loin : onglet Calendrier du Google Sheets.</p>';
+  h += '<p class="muted small" style="text-align:center;margin-top:14px">Les visites viennent de Google Agenda : pour en ajouter ou en déplacer une, passe par l\'agenda.</p>';
+  return h;
+}
+
+/* ───────── vue : Argent ───────── */
+function vueArgent() {
+  const s = statsMois(MO), mSuiv = addM(MO, 1);
+  let h = '<div class="mnav"><button class="ib" onclick="MO=addM(MO,-1);rendre()">‹</button><div class="lab">' + esc(moisLab(MO)) + '</div><button class="ib" onclick="MO=addM(MO,1);rendre()">›</button></div>';
+  h += '<div class="card"><div class="hero"><div><div class="muted small" style="font-weight:600">Ce qui reste</div><div class="big num ' + (s.reste < 0 ? "neg" : "pos") + '">' + eur(s.reste) + '</div></div><span class="pill k">' + s.nbP + " prestation" + (s.nbP > 1 ? "s" : "") + "</span></div>" +
+    '<div class="formule">Encaissé <b>' + eur(s.enc) + "</b> − URSSAF <b>" + eur(s.urssaf) + "</b> − essence <b>" + eur(s.essence) + "</b> − charges <b>" + eur(s.fixes + s.vars) + "</b></div></div>";
+  h += '<div class="k4 k6" style="margin-bottom:14px">' + kpi("Encaissé", eur(s.enc), "argent reçu ce mois-ci", "var(--green)") +
+    kpi("URSSAF", eur(s.urssaf), "prestations commencées ce mois", "var(--blue)") +
+    kpi("Essence", eur(s.essence), "trajets aller-retour", "var(--amber)") +
+    kpi("Charges", eur(s.fixes + s.vars), eur(s.fixes) + " fixes · " + eur(s.vars) + " variables", "var(--violet)") +
+    kpi("Pourboires", eur(s.pourb), "déjà dans l'encaissé", "var(--pink)") +
+    kpi("À encaisser", eur(resteAEncaisser()), "toutes les prestations", "var(--orange)") + "</div>";
+  h += '<div class="card"><div class="ct"><h2>Déclaration URSSAF</h2><span class="pill b">le 1er ' + esc(MOIS[Number(mSuiv.slice(5)) - 1]) + "</span></div>" +
+    '<div class="kv"><span>Prestations de ' + esc(MOIS[Number(MO.slice(5)) - 1]) + "</span><b>" + eur(s.ca) + '</b></div><div class="kv tot"><span>URSSAF (' + esc(String(Math.round(nb(D.reglages.taux) * 1000) / 10).replace(".", ",")) + " %, arrondi à l'euro)</span><b>" + eur(s.urssaf) + "</b></div></div>";
+  h += graphe();
+  // Prestations
+  const filtres = [["mois", "Du mois"], ["encaisser", "À encaisser"], ["facture", "Sans facture"], ["alertes", "⚠️ À corriger"]];
+  h += '<div class="ct" style="margin:20px 4px 10px"><h2>Prestations</h2></div><div class="chips">' +
+    filtres.map(f => '<button class="chip' + (AR.filtre === f[0] ? " on" : "") + '" onclick="AR.filtre=\'' + f[0] + '\';rendre()">' + f[1] + "</button>").join("") + "</div>";
+  let L = D.prestations.slice();
+  if (AR.filtre === "mois") L = L.filter(p => moisDe(p.debut) === MO);
+  if (AR.filtre === "encaisser") L = L.filter(p => nb(p.reste) > 0).sort((a, b) => String(a.debut).localeCompare(String(b.debut)));
+  if (AR.filtre === "facture") L = L.filter(p => p.statut !== "Annulé" && nb(p.prix) > 0 && !p.facture && p.debut && p.debut <= auj());
+  if (AR.filtre === "alertes") L = L.filter(p => String(p.alerte).startsWith("⚠️"));
+  h += '<div class="card" style="padding:6px 10px">' + (L.length ? L.map(lignePresta).join("") : '<div class="empty">Rien ici.</div>') + "</div>";
+  if (AR.filtre === "encaisser" && L.length) h += '<p class="muted small" style="margin:-4px 6px 10px">Total : <b style="color:var(--txt)">' + eur(L.reduce((x, p) => x + nb(p.reste), 0)) + "</b></p>";
+  // Dépenses
+  const k = ym(MO + "-01");
+  const dep = D.depenses.filter(x => { const m = depMois(x); return m.m && k >= m.m && k <= m.n; });
+  h += '<div class="ct" style="margin:20px 4px 10px"><h2>Dépenses</h2><button class="btn sm pri" onclick="formDepense()">+ Dépense</button></div>';
+  h += '<div class="card" style="padding:6px 10px">' + (dep.length ? dep.map(x => {
+    const m = depMois(x);
+    return '<div class="row" onclick="formDepense(' + x.r + ')"><div class="av" style="background:' + (x.fv === "Fixe" ? "var(--violet)" : "var(--orange)") + ';font-size:16px">' + (x.fv === "Fixe" ? "↻" : "€") + '</div><div class="n"><b>' + esc(x.desc) + "</b><small>" +
+      esc([x.cat, x.fv, m.o > 1 ? eur(x.montant) + " sur " + m.o + " mois" : dCourt(x.date)].filter(Boolean).join(" · ")) + '</small></div><div class="a num">' + eur(m.p) + "</div></div>";
+  }).join("") : '<div class="empty">Aucune dépense ce mois-ci.</div>') + "</div>";
+  return h;
+}
+function lignePresta(p) {
+  const sub = [periode(p.debut, p.fin), (p.service || "").replace("Visite ou balade ", "").replace(" (sur devis)", ""), p.facture].filter(Boolean).join(" · ");
+  const reste = nb(p.reste) > 0 && p.statut !== "Payé" ? '<small style="color:#B87412">reste ' + eur(p.reste) + "</small>" : estNb(p.pourboire) && p.pourboire > 0 ? '<small style="color:var(--pink)">+' + eur(p.pourboire) + " 💝</small>" : "";
+  return '<div class="row" onclick="fichePresta(' + p.r + ')"><i class="bar" style="background:' + couleur(p.animal.split(", ")[0]) + '"></i><div class="n"><b>' + esc(p.animal + " · " + (p.client || "?")) +
+    (String(p.alerte).startsWith("⚠️") ? '<span class="tags">⚠️</span>' : "") + "</b><small>" + esc(sub) + '</small></div><div class="a num">' + (estNb(p.prix) ? eur(p.prix) : "—") + "<small>" + statutPill(p) + "</small>" + reste + "</div></div>";
+}
+function graphe() {
+  const ms = []; for (let k = -11; k <= 0; k++) ms.push(addM(MO, k));
+  const st = ms.map(statsMois);
+  const max = Math.max(1, ...st.map(s => Math.max(s.enc, s.reste)));
+  return '<div class="card"><div class="ct"><h2>12 derniers mois</h2></div><div class="chart">' + ms.map((m, i) => {
+    const s = st[i], he = Math.round(s.enc / max * 88), hr = Math.max(0, Math.round(s.reste / max * 88));
+    return '<div class="c' + (m === MO ? " on" : "") + '" onclick="MO=\'' + m + '\';rendre()"><div class="bb"><i style="height:' + he + 'px"></i>' + (s.enc || s.reste ? '<em style="bottom:' + hr + 'px;background:' + (s.reste < 0 ? "var(--red)" : "var(--ink)") + '"></em>' : "") + "</div><span>" + MAB[Number(m.slice(5)) - 1].slice(0, 3) + "</span></div>";
+  }).join("") + '</div><div class="lg"><span><i style="background:var(--green)"></i>Encaissé</span><span><i style="background:var(--ink);border-radius:50%"></i>Ce qui reste</span></div></div>';
+}
+
+/* ───────── vue : À faire ───────── */
+function vueAfaire() {
+  const ouverts = trierTaches(D.afaire.filter(t => !t.fait)), faits = D.afaire.filter(t => t.fait);
+  let h = "";
+  if (!ouverts.length) h += '<div class="card"><div class="empty">Tout est fait ✨</div></div>';
+  const groupes = {};
+  ouverts.forEach(t => { const u = urgence(t); (groupes[u.k] = groupes[u.k] || { lab: u.lab, l: [] }).l.push(t); });
+  Object.keys(groupes).sort().forEach(k => {
+    const g = groupes[k];
+    h += '<div class="grp">' + esc(g.lab) + ' <span class="cnt">' + g.l.length + '</span></div><div class="card" style="padding:4px 10px;margin-bottom:8px">' + g.l.map(t => ligneTache(t)).join("") + "</div>";
+  });
+  if (faits.length) {
+    h += '<button class="grp lk" style="width:100%;text-align:left" onclick="FAITS_OUVERTS=!FAITS_OUVERTS;rendre()">✅ Faits <span class="cnt">' + faits.length + " " + (FAITS_OUVERTS ? "▴" : "▾") + "</span></button>";
+    if (FAITS_OUVERTS) h += '<div class="card" style="padding:4px 10px">' + faits.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(t => ligneTache(t)).join("") + "</div>";
+  }
+  h += '<p class="muted small" style="text-align:center;margin-top:14px">Chaque « à faire » part dans l\'agenda 🐾 Paw\'Sitive avec une notification (en moins de 5 min).</p>';
+  return h;
+}
+function basculerFait(r, el) {
+  const t = D.afaire.find(x => x.r === r); if (!t) return;
+  el.classList.toggle("on"); el.textContent = el.classList.contains("on") ? "✓" : "";
+  ecrire("afaire", { r: t.r, id: t.id, quoi: t.quoi, date: t.date, set: Object.assign(champsTache(t), { fait: !t.fait }) });
+}
+const champsTache = t => ({ contact: t.contact, animal: t.animal, canal: t.canal, quoi: t.quoi, date: t.date, heure: t.heure, prio: t.prio, fait: t.fait });
+
+/* ───────── vue : Fiches ───────── */
+function vueFiches() {
+  const q = norm(FI.q).trim();
+  let h = '<div class="f" style="margin-bottom:12px"><input id="fq" type="search" placeholder="Rechercher un animal, un client, une ville…" value="' + esc(FI.q) + '" oninput="FI.q=this.value;FI.focus=true;rendre()" onblur="FI.focus=false"></div>';
+  h += '<div class="seg"><button class="' + (FI.vue === "animaux" ? "on" : "") + '" onclick="FI.vue=\'animaux\';rendre()">Animaux (' + D.animaux.length + ')</button><button class="' + (FI.vue === "clients" ? "on" : "") + '" onclick="FI.vue=\'clients\';rendre()">Clients (' + D.clients.length + ")</button></div>";
+  if (FI.vue === "animaux") {
+    const L = D.animaux.filter(a => !q || norm([a.nom, a.proprio, a.race, a.type].join(" ")).includes(q)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    h += '<div class="card" style="padding:6px 10px">' + (L.length ? L.map(a => {
+      const sante = a.medicament && a.medicament !== "-" ? '<span class="tg">💊</span>' : "";
+      const al = String(a.alerteTraitement).startsWith("⚠️") ? '<span class="tg">⚠️</span>' : "";
+      const pro = /^\d{4}-/.test(a.prochaine) ? "Prochaine garde : " + dRel(a.prochaine) : "";
+      return '<div class="row" onclick="ficheAnimal(' + a.r + ')"><div class="av" style="background:' + couleur(a.nom) + '">' + emoji(a.type) + '</div><div class="n"><b>' + esc(a.nom) + '<span class="tags">' + sante + al + "</span></b><small>" +
+        esc([a.race || a.type, a.proprio].filter(Boolean).join(" · ")) + (pro ? " · " + esc(pro) : "") + '</small></div><span class="chev">›</span></div>';
+    }).join("") : '<div class="empty">Aucun animal trouvé.</div>') + "</div>";
+    h += '<button class="btn full" style="margin-top:4px" onclick="formAnimal()">+ Nouvel animal</button>';
+  } else {
+    const L = D.clients.filter(c => !q || norm([c.nom, c.ville, c.adresse, c.tel].join(" ")).includes(q)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    h += '<div class="card" style="padding:6px 10px">' + (L.length ? L.map(c => {
+      const ini = c.nom.replace(/^(mme|mr|m\.)\s+/i, "").split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+      const avis = /^Oui/.test(c.avis) ? '<span class="tg">⭐</span>' : "";
+      const tel = telBrut(c.tel);
+      return '<div class="row" onclick="ficheClient(' + c.r + ')"><div class="av" style="background:' + (c.type === "Récurrent" ? "var(--ink)" : "#8A8F9C") + ';font-size:15px">' + esc(ini) + '</div><div class="n"><b>' + esc(c.nom) + '<span class="tags">' + avis + "</span></b><small>" +
+        esc([c.ville, c.type, c.zone].filter(Boolean).join(" · ")) + "</small></div>" + (tel ? '<a class="ib" style="width:38px;height:38px" href="tel:' + tel + '" onclick="event.stopPropagation()">📞</a>' : "") + "</div>";
+    }).join("") : '<div class="empty">Aucun client trouvé.</div>') + "</div>";
+    h += '<button class="btn full" style="margin-top:4px" onclick="formClient()">+ Nouveau client</button>';
+  }
+  return h;
+}
+
+/* ───────── panneaux (fiches détaillées) ───────── */
+let SHEET_OUVERT = false, IGNORE_POP = false;
+// Bouton « retour » du téléphone : ferme le panneau ouvert au lieu de quitter l'appli
+function ouvrir(titre, corps, actionsHaut) {
+  const s = $("sheet");
+  s.innerHTML = '<div class="sh-h"><h3>' + titre + "</h3>" + (actionsHaut || "") + '<button class="ib" onclick="fermer()">✕</button></div>' + corps;
+  s.scrollTop = 0;
+  if (!SHEET_OUVERT && !IGNORE_POP && !(history.state && history.state.g)) history.pushState({ g: 1 }, "");
+  SHEET_OUVERT = true;
+  $("ov").classList.add("on"); s.classList.add("on");
+  document.body.style.overflow = "hidden";
+}
+function cacher() {
+  SHEET_OUVERT = false;
+  $("ov").classList.remove("on"); $("sheet").classList.remove("on");
+  document.body.style.overflow = "";
+}
+function fermer() {
+  if (!SHEET_OUVERT) return;
+  cacher();
+  if (history.state && history.state.g && !IGNORE_POP) { IGNORE_POP = true; history.back(); }
+}
+window.addEventListener("popstate", () => {
+  if (IGNORE_POP) { IGNORE_POP = false; if (SHEET_OUVERT) history.pushState({ g: 1 }, ""); return; }
+  if (SHEET_OUVERT) cacher();
+});
+const kv = (k, v, cls) => (v === "" || v == null ? "" : '<div class="kv' + (cls ? " " + cls : "") + '"><span>' + k + "</span><b>" + v + "</b></div>");
+const sec = (t, c) => (c ? '<div class="sec">' + (t ? "<h4>" + t + "</h4>" : "") + c + "</div>" : "");
+const vide = x => !x || x === "-" || x === "- ";
+
+function boutonsContact(c) {
+  if (!c) return "";
+  const tel = telBrut(c.tel), maps = lienMaps(c);
+  let h = "";
+  if (tel) h += '<a class="btn" href="tel:' + tel + '">📞 Appeler</a><a class="btn" href="sms:' + tel + '">💬 SMS</a>';
+  if (maps) h += '<a class="btn" href="' + maps + '" target="_blank" rel="noopener">🧭 Itinéraire</a>';
+  return h ? '<div class="acts">' + h + "</div>" : "";
+}
+function blocAnimal(a, complet) {
+  let h = "";
+  const repas = [kv("Nourriture", esc(a.nourriture)), kv("Marque", esc(a.marque)), kv("Repas par jour", esc(a.repas)), kv("Quantité", esc(a.quantite)), kv("Horaires", esc(a.horaires))].join("");
+  const sante = [vide(a.allergies) ? "" : '<div class="al" style="margin-bottom:8px">⚠️ Allergies / interdits : ' + esc(a.allergies) + "</div>",
+    vide(a.medicament) ? "" : kv("Médicament", esc(a.medicament)), vide(a.dosage) ? "" : kv("Dosage", esc(a.dosage)), vide(a.frequence) ? "" : kv("Quand", esc(a.frequence)),
+    a.jusquau ? kv("Jusqu'au", dNum(a.jusquau) + (a.alerteTraitement ? " · " + esc(a.alerteTraitement) : "")) : ""].join("");
+  h += sec("🍽️ Repas", repas);
+  h += sec("💊 Santé", sante);
+  if (!vide(a.caractere)) h += sec("🧡 Caractère", '<div class="txt">' + esc(a.caractere) + "</div>");
+  if (complet) {
+    const v = [vide(a.veto) ? "" : kv("Vétérinaire", lierTels(a.veto)), vide(a.urgence) ? "" : kv("Contact d'urgence", lierTels(a.urgence))].join("");
+    h += sec("🩺 Contacts", v);
+    if (!vide(a.notes)) h += sec("📝 Notes", '<div class="txt">' + esc(a.notes) + "</div>");
+  }
+  return h;
+}
+function ficheVisite(d, i) {
+  const v = D.visites[i]; if (!v) return;
+  const an = animauxDe(v.animal), c = clientDe(v.client) || (an[0] && clientDe(an[0].proprio)), p = prestaDeVisite(v);
+  let h = '<div class="sec">' + kv("Quand", esc(dLong(v.d)) + " · " + esc(v.h === "Journée" ? "journée" : v.h + (v.f ? " – " + v.f : ""))) + kv("Service", esc(v.service)) + kv("Client", esc(v.client)) + kv("Adresse", esc(adresseClient(c))) + kv("Agenda", esc(v.agenda + " · « " + v.titre.trim() + " »")) + "</div>";
+  h += boutonsContact(c);
+  an.forEach(a => { h += '<div class="grp" style="margin-top:6px"><span class="av" style="width:28px;height:28px;border-radius:9px;font-size:14px;background:' + couleur(a.nom) + '">' + emoji(a.type) + "</span>" + esc(a.nom) + ' <button class="lk" style="margin-left:auto" onclick="ficheAnimal(' + a.r + ')">Fiche complète ›</button></div>' + blocAnimal(a, false); });
+  if (!an.length) h += '<div class="al o">« ' + esc(v.animal || v.titre) + ' » n\'est pas dans les fiches animaux. <button class="lk" onclick="formAnimal(null,' + jsq(v.animal || v.titre) + ')">Créer la fiche ›</button></div>';
+  if (p) h += '<div class="sec" style="margin-top:12px"><h4>Prestation</h4>' + lignePresta(p) + "</div>";
+  ouvrir(esc(v.animal || v.titre), h);
+}
+function fichePresta(r) {
+  const p = D.prestations.find(x => x.r === r); if (!p) return;
+  const c = clientDe(p.client);
+  let h = "";
+  if (String(p.alerte).startsWith("⚠️")) h += '<div class="al" style="margin-bottom:12px">' + esc(p.alerte) + "</div>";
+  h += '<div class="sec">' + kv("Période", esc(periode(p.debut, p.fin)) + (estNb(p.jours) ? " · " + p.jours + " j" : "")) + kv("Service", esc(p.service)) +
+    kv("Visites", estNb(p.visites) ? p.visites + (nb(p.feries) ? " dont " + p.feries + " jour(s) férié(s)" : "") : "") + kv("Où en est la garde", esc(p.etat)) + kv("Zone", esc(p.zone)) + "</div>";
+  h += '<div class="sec"><h4>Argent</h4>' + kv(estNb(p.devis) ? "Prix sur devis" : "Prix (grille)", estNb(p.prix) ? eur(p.prix) : "—") +
+    kv("URSSAF", estNb(p.urssaf) ? "− " + eur(p.urssaf) : "") + kv("Essence", estNb(p.essence) ? "− " + eur(p.essence, true) + (estNb(p.km) ? " (" + String(p.km).replace(".", ",") + " km)" : "") : "") +
+    kv("Bénéfice net", estNb(p.benef) ? '<span class="' + (p.benef < 0 ? "neg" : "pos") + '">' + eur(p.benef, true) + "</span>" : "", "tot") +
+    kv("Pourboire 💝", estNb(p.pourboire) ? eur(p.pourboire) : "") + "</div>";
+  h += '<div class="sec"><h4>Paiement</h4>' + kv("Statut", statutPill(p)) + kv("Acompte", estNb(p.acompte) && p.acompte ? eur(p.acompte) + (p.dAcompte ? " le " + dNum(p.dAcompte) : "") : "") +
+    kv("Solde reçu", estNb(p.solde) && (p.solde || p.dSolde) ? eur(p.solde) + (p.dSolde ? " le " + dNum(p.dSolde) : "") : "") + kv("Mode", esc(p.mode)) + kv("N° facture", esc(p.facture)) +
+    kv("Reste à payer", estNb(p.reste) ? '<span class="' + (p.reste > 0 ? "neg" : "") + '">' + eur(p.reste) + "</span>" : "", "tot") + "</div>";
+  h += '<div class="acts">' + (nb(p.reste) > 0 && p.statut !== "Annulé" ? '<button class="btn grn" onclick="formPaiement(' + p.r + ',true)">💶 Encaisser ' + eur(p.reste) + "</button>" : "") + '<button class="btn" onclick="formPaiement(' + p.r + ')">✏️ Modifier</button></div>';
+  const vs = D.visites.filter(v => p.debut && v.d >= p.debut && v.d <= (p.fin || p.debut) && prestaDeVisite(v) === p);
+  if (vs.length) h += '<div class="sec"><h4>Visites (' + vs.length + ")</h4>" + vs.slice(0, 40).map(v => '<div class="kv"><span>' + esc(dCourt(v.d)) + "</span><b>" + esc(v.h === "Journée" ? "Journée" : v.h + "–" + v.f) + " " + esc(v.animal) + "</b></div>").join("") + "</div>";
+  h += '<div class="acts">' + (c ? '<button class="btn" onclick="ficheClient(' + c.r + ')">👤 ' + esc(c.nom) + "</button>" : "") + animauxDe(p.animal).map(a => '<button class="btn" onclick="ficheAnimal(' + a.r + ')">' + emoji(a.type) + " " + esc(a.nom) + "</button>").join("") + "</div>";
+  ouvrir(esc(p.animal + " · " + (p.client || "?")), h);
+}
+function ficheAnimal(r) {
+  const a = D.animaux.find(x => x.r === r); if (!a) return;
+  const c = clientDe(a.proprio);
+  const ident = [a.type, a.race, a.sexe, a.steril === "Oui" ? "stérilisé" + (a.sexe === "Femelle" ? "e" : "") : a.steril === "Non" ? "non stérilisé" + (a.sexe === "Femelle" ? "e" : "") : "", a.age, estNb(a.poids) ? String(a.poids).replace(".", ",") + " kg" : ""].filter(Boolean).join(" · ");
+  let h = '<div class="muted" style="margin:-4px 2px 12px;font-size:14px">' + esc(ident) + "</div>";
+  h += blocAnimal(a, true);
+  h += '<div class="sec"><h4>👤 Propriétaire</h4>' + (c ? '<div class="row" style="padding:6px 0" onclick="ficheClient(' + c.r + ')"><div class="n"><b>' + esc(c.nom) + "</b><small>" + esc(adresseClient(c) || "adresse à compléter") + '</small></div><span class="chev">›</span></div>' : '<div class="muted small">' + esc(a.proprio || "Pas encore de propriétaire") + "</div>") + "</div>";
+  h += boutonsContact(c);
+  const vs = D.visites.filter(v => v.d >= auj() && animauxDe(v.animal).includes(a)).slice(0, 6);
+  if (vs.length) h += '<div class="sec"><h4>Prochaines visites</h4>' + vs.map(v => '<div class="kv"><span>' + esc(dRel(v.d)) + "</span><b>" + esc(v.h === "Journée" ? "Journée" : v.h + "–" + v.f) + "</b></div>").join("") + "</div>";
+  const ps = D.prestations.filter(p => p.animal.split(", ").includes(a.nom)).slice(0, 5);
+  if (ps.length) h += '<div class="sec"><h4>Prestations (' + nb(a.nbPresta) + ")</h4>" + ps.map(lignePresta).join("") + "</div>";
+  ouvrir('<span style="display:inline-flex;align-items:center;gap:10px"><span class="av" style="width:36px;height:36px;font-size:18px;border-radius:12px;background:' + couleur(a.nom) + '">' + emoji(a.type) + "</span>" + esc(a.nom) + "</span>", h,
+    '<button class="ib" onclick="formAnimal(' + a.r + ')" title="Modifier">✏️</button>');
+}
+function ficheClient(r) {
+  const c = D.clients.find(x => x.r === r); if (!c) return;
+  const ps = D.prestations.filter(p => p.client === c.nom);
+  const pourb = ps.reduce((s, p) => s + nb(p.pourboire), 0), du = ps.reduce((s, p) => s + nb(p.reste), 0);
+  let h = '<div class="muted" style="margin:-4px 2px 12px;font-size:14px">' + esc([c.type, c.zone, estNb(c.km) ? String(c.km).replace(".", ",") + " km de la maison" : ""].filter(Boolean).join(" · ")) + "</div>";
+  h += boutonsContact(c);
+  h += '<div class="sec">' + kv("Téléphone", c.tel ? '<a href="tel:' + telBrut(c.tel) + '">' + esc(telJoli(c.tel)) + "</a>" : "") + kv("E-mail", c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + "</a>" : "") +
+    kv("Adresse", esc(adresseClient(c))) + kv("Nous a trouvés via", esc(c.source)) + kv("Avis laissé ?", esc(c.avis)) + "</div>";
+  if (c.notes) h += sec("📝 Notes", '<div class="txt">' + esc(c.notes) + "</div>");
+  h += '<div class="sec"><h4>Bilan</h4>' + kv("Prestations", String(nb(c.nbPresta))) + kv("Total payé", eur(c.totalPaye)) + kv("Pourboires 💝", pourb ? eur(pourb) : "") + kv("Reste à payer", du ? '<span class="neg">' + eur(du) + "</span>" : "") + "</div>";
+  const an = D.animaux.filter(a => a.proprio.trim() === c.nom.trim());
+  h += '<div class="sec"><h4>Animaux</h4>' + (an.length ? an.map(a => '<div class="row" style="padding:8px 0" onclick="ficheAnimal(' + a.r + ')"><div class="av" style="width:34px;height:34px;font-size:16px;border-radius:11px;background:' + couleur(a.nom) + '">' + emoji(a.type) + '</div><div class="n"><b>' + esc(a.nom) + "</b><small>" + esc(a.race || a.type) + '</small></div><span class="chev">›</span></div>').join("") : '<div class="muted small">Aucun animal relié.</div>') +
+    '<button class="btn sm" style="margin-top:8px" onclick="formAnimal(null,\'\',' + jsq(c.nom) + ')">+ Ajouter un animal</button></div>';
+  if (ps.length) h += '<div class="sec"><h4>Prestations</h4>' + ps.slice(0, 8).map(lignePresta).join("") + "</div>";
+  ouvrir(esc(c.nom), h, '<button class="ib" onclick="formClient(' + c.r + ')" title="Modifier">✏️</button>');
+}
+
+/* ───────── formulaires ───────── */
+const opt = (l, v, vide) => (vide !== false ? '<option value="">' + (vide || "—") + "</option>" : "") + l.concat(v && !l.includes(v) ? [v] : []).map(x => "<option" + (x === v ? " selected" : "") + ">" + esc(x) + "</option>").join("");
+const champ = (id, lab, html, hint) => '<div class="f"><label for="' + id + '">' + lab + "</label>" + html + (hint ? '<div class="hint">' + hint + "</div>" : "") + "</div>";
+const inp = (id, v, type, extra) => '<input id="' + id + '" type="' + (type || "text") + '" value="' + esc(v == null ? "" : v) + '" ' + (extra || "") + ">";
+const val = id => { const e = $(id); return e ? e.value.trim() : ""; };
+const valN = id => { const s = val(id).replace(/\s|€/g, "").replace(",", "."); return s === "" ? "" : Number(s); };
+
+function formPaiement(r, encaisser) {
+  const p = D.prestations.find(x => x.r === r); if (!p) return;
+  const prixGrille = estNb(p.devis) ? "" : p.prix;
+  const soldeInit = encaisser ? Math.round((nb(p.solde) + nb(p.reste)) * 100) / 100 : p.solde;
+  const dSoldeInit = encaisser ? (p.dSolde || auj()) : p.dSolde;
+  let h = '<div class="sumbox" id="pSum"></div>';
+  h += champ("pSt", "Statut de paiement", '<select id="pSt" onchange="this.dataset.m=1;majPaiement()">' + opt(D.listes.statuts, encaisser ? "Payé" : p.statut) + "</select>");
+  h += champ("pDv", "Prix sur devis", inp("pDv", p.devis, "text", 'inputmode="decimal" placeholder="' + (prixGrille !== "" ? "Grille : " + esc(eur(prixGrille)) : "Montant du devis") + '" oninput="majPaiement()"'), "Vide = prix de la grille tarifaire.");
+  h += '<div class="f2">' + champ("pSo", "Solde reçu", inp("pSo", soldeInit, "text", 'inputmode="decimal" placeholder="0" oninput="autoDate(\'pDs\',this);majPaiement()"')) + champ("pDs", "Reçu le", inp("pDs", dSoldeInit, "date", 'onchange="majPaiement()"')) + "</div>";
+  h += '<p class="legend">Mets ce que tu as vraiment reçu : s\'il y a plus que le prix, la différence est notée en pourboire 💝.</p>';
+  h += '<div class="f2">' + champ("pAc", "Acompte", inp("pAc", p.acompte, "text", 'inputmode="decimal" placeholder="0" oninput="autoDate(\'pDa\',this);majPaiement()"')) + champ("pDa", "Acompte reçu le", inp("pDa", p.dAcompte, "date", 'onchange="majPaiement()"')) + "</div>";
+  h += champ("pMo", "Mode de paiement", '<select id="pMo">' + opt(D.listes.modes, p.mode) + "</select>");
+  h += champ("pFa", "N° de facture", inp("pFa", p.facture, "text", 'autocapitalize="characters"'), p.facture ? "" : '<span class="qk"><button type="button" onclick="$(\'pFa\').value=\'' + prochaineFacture() + '\'">Proposer ' + prochaineFacture() + "</button></span>");
+  h += '<details class="more"><summary>Plus de réglages ▾</summary><div class="gap"></div>' + champ("pDe", "Nb de déplacements", inp("pDe", p.depl, "text", 'inputmode="numeric" placeholder="vide = 1 par visite (' + esc(nb(p.visites)) + ')"'), "Sert au calcul de l'essence (aller-retour).") + "</details>";
+  h += '<button class="btn pri full" id="pOk" onclick="validerPaiement(' + p.r + ')">Enregistrer</button>';
+  ouvrir(esc((encaisser ? "Encaisser · " : "") + p.animal + " · " + (p.client || "?")), h);
+  $("sheet").dataset.prixGrille = prixGrille;
+  majPaiement();
+}
+function autoDate(id, el) { if (val(el.id) !== "" && !val(id)) $(id).value = auj(); }
+function majPaiement() {
+  const gr = $("sheet").dataset.prixGrille;
+  const dv = valN("pDv"), prix = dv !== "" ? dv : (gr === "" ? 0 : Number(gr));
+  const ac = nb(valN("pAc")), so = nb(valN("pSo")), recu = ac + so;
+  const reste = Math.max(0, prix - recu), pourb = recu - prix > 0 ? recu - prix : 0;
+  const st = $("pSt");
+  if (!st.dataset.m && st.value !== "Annulé") {
+    const auto = prix > 0 && recu >= prix ? "Payé" : ac > 0 && so === 0 ? "Acompte versé" : recu === 0 && st.value === "Payé" ? "En attente de paiement" : st.value;
+    if (D.listes.statuts.includes(auto)) st.value = auto;
+  }
+  const w = [];
+  if (st.value === "Payé" && recu < prix) w.push("« Payé » mais il manque " + eur(prix - recu));
+  if (ac > 0 && !val("pDa")) w.push("Date de l'acompte manquante");
+  if (so > 0 && !val("pDs")) w.push("Date du solde manquante");
+  $("pSum").innerHTML = "Prix <b>" + eur(prix) + "</b> · reçu <b>" + eur(recu) + "</b> · " + (pourb ? 'pourboire <b style="color:var(--pink)">' + eur(pourb) + " 💝</b>" : "reste <b>" + eur(reste) + "</b>") + (w.length ? '<div class="warn">⚠️ ' + w.join("<br>⚠️ ") + "</div>" : "");
+}
+function validerPaiement(r) {
+  const p = D.prestations.find(x => x.r === r);
+  const set = { statut: val("pSt"), devis: valN("pDv"), acompte: valN("pAc"), dAcompte: val("pDa"), solde: valN("pSo"), dSolde: val("pDs"), mode: val("pMo"), facture: val("pFa"), depl: valN("pDe") };
+  for (const k of ["devis", "acompte", "solde", "depl"]) if (set[k] !== "" && !(set[k] >= 0)) return toast("Montant invalide", true);
+  if (nb(set.acompte) > 0 && !set.dAcompte) return toast("Indique la date de l'acompte", true);
+  if (nb(set.solde) > 0 && !set.dSolde) return toast("Indique la date du solde", true);
+  ecrire("presta", { r: p.r, cle: p.cle, client: p.client, debut: p.debut, set: set }, $("pOk")).then(ok => { if (ok) { const n = trouverPresta(p); if (n) fichePresta(n); else fermer(); } });
+}
+function trouverPresta(ancien) { const p = D.prestations.find(x => ancien.cle ? x.cle === ancien.cle : x.client === ancien.client && x.debut === ancien.debut); return p ? p.r : 0; }
+
+function formAfaire(r) {
+  const t = r ? D.afaire.find(x => x.r === r) : null;
+  const x = t || { quoi: "", date: addJ(auj(), 1), heure: "", prio: "3 - Normal", contact: "", animal: "", canal: "", fait: false };
+  let h = champ("tQ", "Quoi faire", '<textarea id="tQ" rows="2" placeholder="Ex. Relancer Mme Martin pour le devis">' + esc(x.quoi) + "</textarea>");
+  const qk = [["Aujourd'hui", 0], ["Demain", 1], ["Dans 2 jours", 2], ["Dans 1 semaine", 7]];
+  h += '<div class="f2">' + champ("tD", "À faire le", inp("tD", x.date, "date")) + champ("tH", "Heure (facultatif)", inp("tH", x.heure, "time")) + "</div>";
+  h += '<div class="qk" style="margin:-4px 0 12px">' + qk.map(q => '<button type="button" onclick="$(\'tD\').value=\'' + addJ(auj(), q[1]) + '\'">' + q[0] + "</button>").join("") + "</div>";
+  h += champ("tP", "Priorité", '<div class="seg" style="margin:0" id="tP">' + D.listes.priorites.map(p => '<button type="button" data-v="' + esc(p) + '" class="' + (p === x.prio ? "on" : "") + '" onclick="choisir(this)">' + esc(p.replace(/^\d - /, "")) + "</button>").join("") + "</div>", "Urgent : notification la veille et le jour même.");
+  h += '<datalist id="dlC">' + D.clients.map(c => "<option>" + esc(c.nom) + "</option>").join("") + '</datalist><datalist id="dlA">' + D.animaux.map(a => "<option>" + esc(a.nom) + "</option>").join("") + "</datalist>";
+  h += '<div class="f2">' + champ("tC", "Contact / client", inp("tC", x.contact, "text", 'list="dlC"')) + champ("tA", "Animal", inp("tA", x.animal, "text", 'list="dlA"')) + "</div>";
+  h += champ("tCa", "Canal", '<select id="tCa">' + opt(D.listes.canaux, x.canal) + "</select>");
+  h += '<button class="btn pri full" id="tOk" onclick="validerAfaire(' + (t ? t.r : 0) + ')">' + (t ? "Enregistrer" : "Ajouter") + "</button>";
+  if (t) h += '<div class="acts" style="margin-top:10px"><button class="btn" onclick="basculerFaitForm(' + t.r + ')">' + (t.fait ? "↩︎ Remettre à faire" : "✅ C'est fait") + '</button><button class="btn dng" onclick="supprimerAfaire(' + t.r + ',this)">Supprimer</button></div>';
+  ouvrir(t ? "À faire" : "Nouvel « à faire »", h);
+  if (!t) setTimeout(() => $("tQ") && $("tQ").focus(), 350);
+}
+function choisir(b) { b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }
+function validerAfaire(r) {
+  const t = r ? D.afaire.find(x => x.r === r) : null;
+  const on = document.querySelector("#tP button.on");
+  const set = { quoi: val("tQ"), date: val("tD"), heure: val("tH"), prio: on ? on.dataset.v : "3 - Normal", contact: val("tC"), animal: val("tA"), canal: val("tCa"), fait: t ? t.fait : false };
+  if (!set.quoi) return toast("Écris ce qu'il faut faire", true);
+  if (!set.date) return toast("Choisis une date", true);
+  const d = t ? { r: t.r, id: t.id, quoi: t.quoi, date: t.date, set } : { set };
+  ecrire("afaire", d, $("tOk")).then(ok => { if (ok) fermer(); });
+}
+function basculerFaitForm(r) {
+  const t = D.afaire.find(x => x.r === r); if (!t) return;
+  ecrire("afaire", { r: t.r, id: t.id, quoi: t.quoi, date: t.date, set: Object.assign(champsTache(t), { fait: !t.fait }) }).then(ok => { if (ok) fermer(); });
+}
+function supprimerAfaire(r, b) {
+  const t = D.afaire.find(x => x.r === r); if (!t) return;
+  if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmer la suppression"; return; }
+  ecrire("afaireSuppr", { r: t.r, id: t.id, quoi: t.quoi, date: t.date }, b).then(ok => { if (ok) fermer(); });
+}
+
+function formDepense(r) {
+  const x = r ? D.depenses.find(y => y.r === r) : null;
+  const d = x || { date: auj(), desc: "", cat: "", fv: "Variable", montant: "", debut: "", fin: "", mode: "Carte bancaire", justif: "" };
+  let h = champ("dDe", "Description", inp("dDe", d.desc, "text", 'placeholder="Ex. Shampoings, sacs à crottes…"'));
+  h += '<div class="f2">' + champ("dMo", "Montant", inp("dMo", d.montant, "text", 'inputmode="decimal" placeholder="0,00"')) + champ("dDa", "Date", inp("dDa", d.date, "date")) + "</div>";
+  h += '<div class="f2">' + champ("dCa", "Catégorie", '<select id="dCa">' + opt(D.listes.categories, d.cat) + "</select>") + champ("dFv", "Fixe ou variable", '<select id="dFv">' + opt(D.listes.fixeVar, d.fv, false) + "</select>") + "</div>";
+  h += champ("dPm", "Mode de paiement", '<select id="dPm">' + opt(D.listes.modes, d.mode) + "</select>");
+  h += champ("dJu", "Justificatif (n° ticket / facture)", inp("dJu", d.justif));
+  h += '<details class="more"' + (d.debut || d.fin ? " open" : "") + '><summary>Charge sur plusieurs mois (assurance…) ▾</summary><div class="gap"></div><div class="f2">' + champ("dPd", "Début de la période", inp("dPd", d.debut, "date")) + champ("dPf", "Fin de la période", inp("dPf", d.fin, "date")) + '</div><p class="legend">Le montant est réparti sur chaque mois de la période (168 € sur 12 mois = 14 € par mois).</p></details>';
+  h += '<button class="btn pri full" id="dOk" onclick="validerDepense(' + (x ? x.r : 0) + ')">' + (x ? "Enregistrer" : "Ajouter la dépense") + "</button>";
+  if (x) h += '<div class="acts" style="margin-top:10px"><button class="btn dng" onclick="supprimerDepense(' + x.r + ',this)">Supprimer la dépense</button></div>';
+  ouvrir(x ? "Dépense" : "Nouvelle dépense", h);
+}
+function validerDepense(r) {
+  const x = r ? D.depenses.find(y => y.r === r) : null;
+  const set = { desc: val("dDe"), montant: valN("dMo"), date: val("dDa"), cat: val("dCa"), fv: val("dFv"), mode: val("dPm"), justif: val("dJu"), debut: val("dPd"), fin: val("dPf") };
+  if (!set.desc) return toast("Ajoute une description", true);
+  if (set.montant === "" || !(set.montant >= 0)) return toast("Montant invalide", true);
+  if (!set.date) return toast("Choisis la date", true);
+  if (set.debut && set.fin && set.fin < set.debut) return toast("La fin est avant le début", true);
+  ecrire("depense", x ? { r: x.r, desc: x.desc, date: x.date, set } : { set }, $("dOk")).then(ok => { if (ok) fermer(); });
+}
+function supprimerDepense(r, b) {
+  const x = D.depenses.find(y => y.r === r); if (!x) return;
+  if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmer la suppression"; return; }
+  ecrire("depenseSuppr", { r: x.r, desc: x.desc, date: x.date }, b).then(ok => { if (ok) fermer(); });
+}
+
+function formClient(r) {
+  const c = r ? D.clients.find(x => x.r === r) : null;
+  const x = c || { nom: "", tel: "", email: "", adresse: "", cp: "", ville: "", kmMain: "", type: "Occasionnel", source: "", avis: "Pas encore", notes: "" };
+  let h = c ? '<p class="legend">Le nom ne se change que dans le Google Sheets (il relie le client à ses prestations).</p>' : champ("cNo", "Nom du client", inp("cNo", x.nom, "text", 'autocapitalize="words"'));
+  h += '<div class="f2">' + champ("cTe", "Téléphone", inp("cTe", c ? telJoli(x.tel) : "", "tel")) + champ("cEm", "E-mail", inp("cEm", x.email, "email", 'autocapitalize="off"')) + "</div>";
+  h += champ("cAd", "Adresse (n° et rue)", inp("cAd", x.adresse));
+  h += '<div class="f2">' + champ("cCp", "Code postal", inp("cCp", x.cp, "text", 'inputmode="numeric"')) + champ("cVi", "Ville", inp("cVi", x.ville)) + "</div>";
+  h += '<div class="f2">' + champ("cTy", "Type de client", '<select id="cTy">' + opt(D.listes.typeClient, x.type) + "</select>") + champ("cSo", "Nous a trouvés via", '<select id="cSo">' + opt(D.listes.canaux, x.source) + "</select>") + "</div>";
+  h += champ("cAv", "Avis laissé ?", '<select id="cAv">' + opt(D.listes.avis, x.avis) + "</select>");
+  h += champ("cNt", "Notes", '<textarea id="cNt" rows="2">' + esc(x.notes) + "</textarea>");
+  h += '<details class="more"><summary>Km ▾</summary><div class="gap"></div>' + champ("cKm", "Km corrigé à la main", inp("cKm", x.kmMain, "text", 'inputmode="decimal" placeholder="' + (c && estNb(c.kmAuto) ? "Calcul auto : " + String(c.kmAuto).replace(".", ",") + " km" : "Calcul auto à la synchro") + '"'), "Vide = km calculés automatiquement depuis la maison.") + "</details>";
+  h += '<button class="btn pri full" id="cOk" onclick="validerClient(' + (c ? c.r : 0) + ')">' + (c ? "Enregistrer" : "Ajouter le client") + "</button>";
+  ouvrir(c ? esc(c.nom) : "Nouveau client", h);
+}
+function validerClient(r) {
+  const c = r ? D.clients.find(x => x.r === r) : null;
+  const set = { nom: c ? c.nom : val("cNo"), tel: val("cTe"), email: val("cEm"), adresse: val("cAd"), cp: val("cCp"), ville: val("cVi"), type: val("cTy"), source: val("cSo"), avis: val("cAv"), notes: val("cNt"), kmMain: valN("cKm") };
+  if (c && telJoli(c.tel) === set.tel) set.tel = c.tel;
+  if (!set.nom) return toast("Indique le nom du client", true);
+  if (set.kmMain !== "" && !(set.kmMain >= 0)) return toast("Km invalides", true);
+  ecrire("client", c ? { r: c.r, nom: c.nom, set } : { set }, $("cOk")).then(ok => { if (ok) { fermer(); FI.vue = "clients"; if (TAB === "fiches") rendre(); } });
+}
+
+function formAnimal(r, nomPropose, proprioPropose) {
+  const a = r ? D.animaux.find(x => x.r === r) : null;
+  const x = a || { nom: nomPropose || "", proprio: proprioPropose || "", type: "Chien", race: "", naissance: "", sexe: "", steril: "", poids: "", caractere: "", veto: "", urgence: "", nourriture: "", marque: "", repas: "", quantite: "", horaires: "", allergies: "", medicament: "", dosage: "", frequence: "", jusquau: "", notes: "" };
+  let h = a ? '<p class="legend">Le nom ne se change que dans le Google Sheets (il sert à reconnaître les visites dans l\'agenda).</p>' : champ("aNo", "Nom de l'animal", inp("aNo", x.nom, "text", 'autocapitalize="words"'), "Le même nom que dans tes événements Google Agenda.");
+  h += champ("aPr", "Propriétaire", '<select id="aPr">' + opt(D.clients.map(c => c.nom).sort((p, q) => p.localeCompare(q, "fr")), x.proprio, "— choisir —") + "</select>", "Client absent ? Crée-le d'abord dans Fiches › Clients.");
+  h += '<div class="f2">' + champ("aTy", "Type", '<select id="aTy">' + opt(D.listes.types, x.type) + "</select>") + champ("aRa", "Race", inp("aRa", x.race)) + "</div>";
+  h += '<div class="f2">' + champ("aSe", "Sexe", '<select id="aSe">' + opt(D.listes.sexes, x.sexe) + "</select>") + champ("aSt", "Stérilisé(e)", '<select id="aSt">' + opt(D.listes.ouiNon, x.steril) + "</select>") + "</div>";
+  h += '<div class="f2">' + champ("aNa", "Date de naissance", inp("aNa", x.naissance, "date")) + champ("aPo", "Poids (kg)", inp("aPo", x.poids, "text", 'inputmode="decimal"')) + "</div>";
+  h += champ("aCa", "Caractère / comportement", '<textarea id="aCa" rows="2">' + esc(x.caractere) + "</textarea>");
+  h += '<div class="grp">🍽️ Repas</div>' + '<div class="f2">' + champ("aNu", "Nourriture", inp("aNu", x.nourriture)) + champ("aMa", "Marque / produit", inp("aMa", x.marque)) + "</div>" +
+    '<div class="f2">' + champ("aRe", "Repas par jour", inp("aRe", x.repas, "text", 'inputmode="numeric"')) + champ("aHo", "Horaires", inp("aHo", x.horaires)) + "</div>" + champ("aQu", "Quantité par repas", inp("aQu", x.quantite));
+  h += '<div class="grp">💊 Santé</div>' + champ("aAl", "Allergies / interdits", inp("aAl", x.allergies)) + '<div class="f2">' + champ("aMe", "Médicament", inp("aMe", x.medicament)) + champ("aDo", "Dosage", inp("aDo", x.dosage)) + "</div>" +
+    '<div class="f2">' + champ("aFr", "Fréquence / horaires", inp("aFr", x.frequence)) + champ("aJu", "Traitement jusqu'au", inp("aJu", x.jusquau, "date")) + "</div>";
+  h += '<div class="grp">🩺 Contacts</div>' + champ("aVe", "Vétérinaire (nom, tél.)", inp("aVe", x.veto)) + champ("aUr", "Contact d'urgence", inp("aUr", x.urgence));
+  h += champ("aNt", "Notes", '<textarea id="aNt" rows="2">' + esc(x.notes) + "</textarea>");
+  h += '<button class="btn pri full" id="aOk" onclick="validerAnimal(' + (a ? a.r : 0) + ')">' + (a ? "Enregistrer" : "Ajouter l'animal") + "</button>";
+  ouvrir(a ? esc(a.nom) : "Nouvel animal", h);
+}
+function validerAnimal(r) {
+  const a = r ? D.animaux.find(x => x.r === r) : null;
+  const ids = { proprio: "aPr", type: "aTy", race: "aRa", sexe: "aSe", steril: "aSt", naissance: "aNa", caractere: "aCa", nourriture: "aNu", marque: "aMa", repas: "aRe", horaires: "aHo", quantite: "aQu", allergies: "aAl", medicament: "aMe", dosage: "aDo", frequence: "aFr", jusquau: "aJu", veto: "aVe", urgence: "aUr", notes: "aNt" };
+  const set = { nom: a ? a.nom : val("aNo"), poids: valN("aPo") };
+  Object.keys(ids).forEach(k => { set[k] = val(ids[k]); });
+  if (!set.nom) return toast("Indique le nom de l'animal", true);
+  if (set.poids !== "" && !(set.poids >= 0)) return toast("Poids invalide", true);
+  ecrire("animal", a ? { r: a.r, nom: a.nom, set } : { set }, $("aOk")).then(ok => { if (ok) { fermer(); FI.vue = "animaux"; if (TAB === "fiches") rendre(); } });
+}
+
+/* ───────── menus ───────── */
+function ouvrirAjout() {
+  if (!D) return;
+  const it = (ic, t, s, f) => '<div class="row" onclick="' + f + '"><div class="ic">' + ic + '</div><div class="n"><b>' + t + "</b><small>" + s + '</small></div><span class="chev">›</span></div>';
+  ouvrir("Ajouter", '<div class="sec menu">' + it("🔔", "Un « à faire »", "Relance, devis, rappel… (avec notification)", "formAfaire()") + it("💸", "Une dépense", "Matériel, produits, assurance…", "formDepense()") +
+    it("👤", "Un client", "Avec son adresse (km calculés tout seuls)", "formClient()") + it("🐶", "Un animal", "Fiche, repas, médicaments", "formAnimal()") + "</div>" +
+    '<p class="muted small" style="text-align:center">Une visite ou une garde ? Ajoute-la dans Google Agenda : elle arrive ici toute seule.</p>');
+}
+function ouvrirMenu() {
+  const it = (ic, t, s, f) => '<div class="row" onclick="' + f + '"><div class="ic">' + ic + '</div><div class="n"><b>' + t + "</b><small>" + s + '</small></div><span class="chev">›</span></div>';
+  const s = D ? D.reglages.synchro : {};
+  let h = D ? '<div class="sec">' + kv("Dernière synchro agenda", esc(dhLisible(s.quand) || "—")) + '<div class="small muted" style="margin-top:4px">' + esc(s.texte || "") + "</div></div>" : "";
+  h += '<div class="sec menu">' + it("🔄", "Synchroniser l'agenda maintenant", "Sinon c'est automatique toutes les 5 min", "synchroniser(this)") +
+    (D ? it("📊", "Ouvrir le Google Sheets", "Tableau de bord, calendrier, tarifs…", "window.open('" + D.fichier + "','_blank')") : "") +
+    it("📲", "Connecter un autre téléphone", "QR code ou lien de connexion", "partager()") +
+    it("🔑", "Adresse du script et clé", "Pour changer de connexion", "ouvrirConnexion()") + "</div>";
+  if (D) h += '<div class="sec"><h4>Réglages du fichier</h4>' + kv("Taux URSSAF", String(Math.round(nb(D.reglages.taux) * 1000) / 10).replace(".", ",") + " %") + kv("Consommation", String(D.reglages.conso).replace(".", ",") + " L/100 km") + kv("Prix de l'essence", eur(D.reglages.essence, true) + "/L") + kv("Maison", esc(D.reglages.maison)) + '<div class="small muted" style="margin-top:6px">À changer dans l\'onglet Réglages du Google Sheets.</div></div>';
+  ouvrir("Réglages", h);
+}
+function synchroniser(el) {
+  const b = el.querySelector("b"); if (el.dataset.busy) return;
+  el.dataset.busy = 1; b.textContent = "Synchro en cours… (jusqu'à 1 min)";
+  api("sync").then(r => { garder(r); init(r); toast(r.msg || "Synchro faite"); fermer(); })
+    .catch(e => { toast(e.message, true); b.textContent = "Synchroniser l'agenda maintenant"; })
+    .finally(() => { delete el.dataset.busy; });
+}
+function partager() {
+  const l = lienConnexion();
+  if (!l) return ouvrirConnexion();
+  let h = '<p class="muted" style="font-size:14px;line-height:1.5;margin-bottom:10px">Sur l\'autre téléphone, scanne ce QR code avec l\'appareil photo, ou envoie-lui le lien. L\'appli s\'ouvre déjà connectée.</p><div class="qr" id="qr"><span class="muted small">QR code…</span></div>';
+  h += '<button class="btn pri full" onclick="copier()">Copier le lien de connexion</button><p class="muted small" style="margin-top:10px;text-align:center">Ce lien contient la clé : ne l\'envoie qu\'à toi-même.</p>';
+  ouvrir("Connecter un téléphone", h);
+  const dessiner = () => { try { const q = qrcode(0, "M"); q.addData(l); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { $("qr").innerHTML = '<span class="muted small">QR code indisponible : copie le lien.</span>'; } };
+  if (window.qrcode) return dessiner();
+  const sc = document.createElement("script");
+  sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+  sc.onload = dessiner; sc.onerror = () => { $("qr").innerHTML = '<span class="muted small">QR code indisponible hors connexion : copie le lien.</span>'; };
+  document.head.appendChild(sc);
+}
+function copier() {
+  const l = lienConnexion();
+  (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast("Lien copié")).catch(() => { prompt("Copie ce lien :", l); });
+}
+
+/* ───────── toast ───────── */
+let TT = null;
+function toast(m, err) {
+  const t = $("toast"); t.textContent = m; t.className = "toast on" + (err ? " err" : "");
+  clearTimeout(TT); TT = setTimeout(() => { t.className = "toast" + (err ? " err" : ""); }, err ? 4200 : 2400);
+}
+
+charger();
+</script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>
