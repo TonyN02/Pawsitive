@@ -361,14 +361,13 @@ function statsMois(m) {
   const k = ym(m + "-01");
   let enc = 0, urssaf = 0, essence = 0, ca = 0, fixes = 0, vars = 0, pourb = 0, nbP = 0;
   D.prestations.forEach(p => {
-    if (moisDe(p.dAcompte) === m) enc += nb(p.acompte);
-    if (moisDe(p.dSolde) === m) enc += nb(p.solde);
-    if (moisDe(p.debut) === m) {
-      urssaf += nb(p.urssaf); essence += nb(p.essence);
-      if (estNb(p.urssaf)) ca += nb(p.prix);
-      if (p.statut !== "Annulé") nbP++;
-    }
-    if (estNb(p.pourboire) && moisDe(p.dSolde || p.dAcompte || p.debut) === m) pourb += p.pourboire;
+    // Tout est compté au mois de FIN de la prestation ; les pourboires restent à part (jamais dans l'encaissé)
+    if (moisDe(p.fin || p.debut) !== m) return;
+    enc += nb(p.acompte) + nb(p.solde) - nb(p.pourboire);
+    urssaf += nb(p.urssaf); essence += nb(p.essence);
+    if (estNb(p.urssaf)) ca += nb(p.prix);
+    if (p.statut !== "Annulé") nbP++;
+    pourb += nb(p.pourboire);
   });
   D.depenses.forEach(x => {
     const mm = depMois(x);
@@ -633,11 +632,11 @@ function vueArgent() {
   let h = '<div class="mnav"><button class="ib" onclick="MO=addM(MO,-1);rendre()">‹</button><div class="lab">' + esc(moisLab(MO)) + '</div><button class="ib" onclick="MO=addM(MO,1);rendre()">›</button></div>';
   h += '<div class="card"><div class="hero"><div><div class="muted small" style="font-weight:600">Ce qui reste</div><div class="big num ' + (s.reste < 0 ? "neg" : "pos") + '">' + eur(s.reste) + '</div></div><span class="pill k">' + s.nbP + " prestation" + (s.nbP > 1 ? "s" : "") + "</span></div>" +
     '<div class="formule">Encaissé <b>' + eur(s.enc) + "</b> − URSSAF <b>" + eur(s.urssaf) + "</b> − essence <b>" + eur(s.essence) + "</b> − charges <b>" + eur(s.fixes + s.vars) + "</b></div></div>";
-  h += '<div class="k4 k6" style="margin-bottom:14px">' + kpi("Encaissé", eur(s.enc), "argent reçu ce mois-ci", "var(--green)") +
-    kpi("URSSAF", eur(s.urssaf), "prestations commencées ce mois", "var(--blue)") +
+  h += '<div class="k4 k6" style="margin-bottom:14px">' + kpi("Encaissé", eur(s.enc), "prestations finies ce mois, hors pourboires", "var(--green)") +
+    kpi("URSSAF", eur(s.urssaf), "prestations finies ce mois", "var(--blue)") +
     kpi("Essence", eur(s.essence), "trajets aller-retour", "var(--amber)") +
     kpi("Charges", eur(s.fixes + s.vars), eur(s.fixes) + " fixes · " + eur(s.vars) + " variables", "var(--violet)") +
-    kpi("Pourboires", eur(s.pourb), "déjà dans l'encaissé", "var(--pink)") +
+    kpi("Pourboires", eur(s.pourb), "en plus, comptés à part", "var(--pink)") +
     kpi("À encaisser", eur(resteAEncaisser()), "toutes les prestations", "var(--orange)") + "</div>";
   h += '<div class="card"><div class="ct"><h2>Déclaration URSSAF</h2><span class="pill b">le 1er ' + esc(MOIS[Number(mSuiv.slice(5)) - 1]) + "</span></div>" +
     '<div class="kv"><span>Prestations de ' + esc(MOIS[Number(MO.slice(5)) - 1]) + "</span><b>" + eur(s.ca) + '</b></div><div class="kv tot"><span>URSSAF (' + esc(String(Math.round(nb(D.reglages.taux) * 1000) / 10).replace(".", ",")) + " %, arrondi à l'euro)</span><b>" + eur(s.urssaf) + "</b></div></div>";
@@ -647,7 +646,7 @@ function vueArgent() {
   h += '<div class="ct" style="margin:20px 4px 10px"><h2>Prestations</h2></div><div class="chips">' +
     filtres.map(f => '<button class="chip' + (AR.filtre === f[0] ? " on" : "") + '" onclick="AR.filtre=\'' + f[0] + '\';rendre()">' + f[1] + "</button>").join("") + "</div>";
   let L = D.prestations.slice();
-  if (AR.filtre === "mois") L = L.filter(p => moisDe(p.debut) === MO);
+  if (AR.filtre === "mois") L = L.filter(p => moisDe(p.fin || p.debut) === MO);
   if (AR.filtre === "encaisser") L = L.filter(p => nb(p.reste) > 0).sort((a, b) => String(a.debut).localeCompare(String(b.debut)));
   if (AR.filtre === "facture") L = L.filter(p => p.statut !== "Annulé" && nb(p.prix) > 0 && !p.facture && p.debut && p.debut <= auj());
   if (AR.filtre === "alertes") L = L.filter(p => String(p.alerte).startsWith("⚠️"));
