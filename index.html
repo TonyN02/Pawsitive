@@ -210,6 +210,31 @@ details.more summary::-webkit-details-marker{display:none}
 .qr svg{display:block;width:220px;height:220px}
 .off{font-size:12px;color:#9A600C;background:rgba(232,163,61,.14);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-weight:600}
 @media (min-width:700px){.k4.k6{grid-template-columns:repeat(3,1fr)}}
+.lr{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-top:1px solid var(--line);font-size:14.5px}
+.lr:first-child{border-top:0}
+.lr.vide{color:var(--mut)}
+details.mo summary{list-style:none;cursor:pointer}
+details.mo summary::-webkit-details-marker{display:none}
+details.mo[open] summary .chev{transform:rotate(90deg)}
+.ld{padding:2px 4px 10px 14px}
+.ld .kv{font-size:13px}
+.ld .kv small{display:block;color:var(--mut);font-weight:500}
+#print{display:none}
+@media print{
+  html,body{background:#fff!important}
+  body>*:not(#print){display:none!important}
+  #print td:nth-child(1),#print td:nth-child(5){white-space:nowrap}
+  #print{display:block;font:11pt/1.35 Inter,Arial,sans-serif;color:#000}
+  #print h1{font:600 18pt Fraunces,Georgia,serif;margin:0 0 4px}
+  #print p{margin:0 0 12px;color:#444}
+  #print table{width:100%;border-collapse:collapse}
+  #print th,#print td{border-bottom:1px solid #ccc;padding:5px 6px;text-align:left;vertical-align:top}
+  #print th{border-bottom:1.5px solid #000;font-size:9.5pt;text-transform:uppercase;letter-spacing:.03em}
+  #print td.m,#print th.m{text-align:right;white-space:nowrap}
+  #print tr.st td{font-weight:700;border-bottom:1.5px solid #000;background:#f3f3f3}
+  #print tfoot td{font-weight:800;font-size:12pt;border-top:2px solid #000;border-bottom:0}
+  @page{margin:14mm}
+}
 </style>
 </head>
 <body>
@@ -238,6 +263,7 @@ details.more summary::-webkit-details-marker{display:none}
 
 <div class="ov" id="ov" onclick="fermer()"></div>
 <div class="sheet" id="sheet"></div>
+<div id="print"></div>
 <div class="toast" id="toast"></div>
 
 <div class="cx" id="cx"><div class="cxb">
@@ -561,6 +587,7 @@ function vueJour() {
   let h = '<div class="card"><div class="hello"><div><div class="serif" style="font-size:24px;font-weight:600">Bonjour Louise 🐾</div><div class="muted small" style="margin-top:3px;text-transform:capitalize">' + esc(dLong(j)) + '</div></div>' +
     '<span class="pill ' + (vs.length ? "g" : "k") + '">' + (vs.length ? vs.length + " visite" + (vs.length > 1 ? "s" : "") : "Pas de visite") + "</span></div></div>";
 
+  h += bandeauURSSAF();
   h += '<div class="card"><div class="ct"><h2>Visites du jour</h2><button class="lk" onclick="onglet(\'planning\')">Planning ›</button></div>';
   h += vs.length ? vs.map((v, i) => ligneVisite(v, { jour: j, next: i === iNext })).join("") : '<div class="empty">Pas de visite aujourd\'hui 🌿</div>';
   const dm = visitesDu(addJ(j, 1));
@@ -638,8 +665,8 @@ function vueArgent() {
     kpi("Charges", eur(s.fixes + s.vars), eur(s.fixes) + " fixes · " + eur(s.vars) + " variables", "var(--violet)") +
     kpi("Pourboires", eur(s.pourb), "en plus, comptés à part", "var(--pink)") +
     kpi("À encaisser", eur(resteAEncaisser()), "toutes les prestations", "var(--orange)") + "</div>";
-  h += '<div class="card"><div class="ct"><h2>Déclaration URSSAF</h2><span class="pill b">le 1er ' + esc(MOIS[Number(mSuiv.slice(5)) - 1]) + "</span></div>" +
-    '<div class="kv"><span>Prestations de ' + esc(MOIS[Number(MO.slice(5)) - 1]) + "</span><b>" + eur(s.ca) + '</b></div><div class="kv tot"><span>URSSAF (' + esc(String(Math.round(nb(D.reglages.taux) * 1000) / 10).replace(".", ",")) + " %, arrondi à l'euro)</span><b>" + eur(s.urssaf) + "</b></div></div>";
+  h += carteURSSAF(MO, s);
+  h += '<div class="card row" style="padding:14px 16px;margin-bottom:14px" onclick="ficheLivre(\'' + MO.slice(0, 4) + '\')"><div class="av" style="background:var(--green);font-size:17px">📒</div><div class="n"><b>Livre des recettes ' + MO.slice(0, 4) + "</b><small>À imprimer ou télécharger</small></div><div class=\"a num\">" + eur(recettes(MO.slice(0, 4)).total) + '</div><span class="chev">›</span></div>';
   h += graphe();
   // Prestations
   const filtres = [["mois", "Du mois"], ["encaisser", "À encaisser"], ["facture", "Sans facture"], ["alertes", "⚠️ À corriger"]];
@@ -663,6 +690,109 @@ function vueArgent() {
   }).join("") : '<div class="empty">Aucune dépense ce mois-ci.</div>') + "</div>";
   return h;
 }
+/* ───────── URSSAF : déclaration du mois ───────── */
+const decla = m => (D.declarations || {})[m];
+const nomMois = m => MOIS[Number(m.slice(5)) - 1];
+const tauxTxt = () => String(Math.round(nb(D.reglages.taux) * 1000) / 10).replace(".", ",");
+function carteURSSAF(m, s) {
+  const dec = decla(m), fini = m < auj().slice(0, 7), mSuiv = addM(m, 1);
+  const pill = dec ? '<span class="pill g">✓ Déclaré</span>' : fini && s.ca > 0 ? '<span class="pill r">À déclarer</span>' : '<span class="pill b">le 1er ' + esc(nomMois(mSuiv)) + "</span>";
+  let h = '<div class="card"><div class="ct"><h2>Déclaration URSSAF</h2>' + pill + "</div>" +
+    '<div class="kv"><span>Chiffre d\'affaires à déclarer</span><b>' + eur(s.ca) + '</b></div><div class="kv tot"><span>URSSAF (' + esc(tauxTxt()) + " %, arrondi à l'euro)</span><b>" + eur(s.urssaf) + "</b></div>";
+  if (dec) {
+    h += '<div class="muted small" style="margin-top:10px">Déclaré le ' + esc(dNum(dec.le)) + " · " + eur(dec.ca) + ' · <button class="lk" style="display:inline;padding:0" onclick="declarer(\'' + m + '\',this,true)">Annuler</button></div>';
+    if (Math.abs(nb(dec.ca) - s.ca) > 0.005) h += '<div class="warn small" style="margin-top:6px">⚠️ Le chiffre d\'affaires a changé depuis : ' + eur(dec.ca) + " déclarés, " + eur(s.ca) + " aujourd'hui.</div>";
+  } else if (fini && s.ca > 0) {
+    h += '<button class="btn grn full" style="margin-top:12px" onclick="declarer(\'' + m + '\',this)">J\'ai déclaré ✓</button>';
+  }
+  return h + "</div>";
+}
+function bandeauURSSAF() {
+  const m = addM(auj().slice(0, 7), -1), s = statsMois(m);
+  if (decla(m) || !(s.ca > 0)) return "";
+  return '<div class="card" style="border:1.5px solid rgba(47,91,234,.25)"><div class="ct"><h2>URSSAF de ' + esc(nomMois(m)) + '</h2><span class="pill r">À déclarer</span></div>' +
+    '<div class="k4" style="margin-bottom:12px">' + kpi("À déclarer", eur(s.ca), "chiffre d'affaires", "var(--green)") + kpi("À payer", eur(s.urssaf), tauxTxt() + " %", "var(--blue)") + "</div>" +
+    '<button class="btn grn full" onclick="declarer(\'' + m + '\',this)">J\'ai déclaré ✓</button></div>';
+}
+function declarer(m, btn, annuler) {
+  const s = statsMois(m);
+  ecrire("declare", annuler ? { mois: m, annuler: true } : { mois: m, ca: s.ca, urssaf: s.urssaf }, btn);
+}
+
+/* ───────── Livre des recettes (date du paiement, pourboires exclus) ───────── */
+function recettes(an) {
+  const L = [];
+  D.prestations.forEach(p => {
+    let pb = nb(p.pourboire);
+    const nature = [(p.service || "Prestation").replace(" (sur devis)", ""), p.animal].filter(Boolean).join(" · ");
+    const ajout = (montant, date, quoi) => {
+      montant = Math.round(montant * 100) / 100;
+      if (!(montant > 0)) return;
+      const d = date || p.fin || p.debut;
+      if (!d || d.slice(0, 4) !== an) return;
+      L.push({ date: d, sansDate: !date, client: p.client || "?", nature: nature + quoi, montant, mode: p.mode || "", facture: p.facture || "", r: p.r });
+    };
+    let solde = nb(p.solde), acompte = nb(p.acompte);
+    const s1 = Math.min(solde, pb); solde -= s1; pb -= s1; acompte -= Math.min(acompte, pb);   // le pourboire sort du montant
+    ajout(acompte, p.dAcompte, " (acompte)");
+    ajout(solde, p.dSolde, "");
+  });
+  L.sort((a, b) => a.date.localeCompare(b.date) || a.client.localeCompare(b.client));
+  return { L, total: L.reduce((t, x) => t + x.montant, 0) };
+}
+function anneesLivre() {
+  const a = new Set([auj().slice(0, 4)]);
+  D.prestations.forEach(p => [p.dAcompte, p.dSolde].forEach(d => { if (d) a.add(d.slice(0, 4)); }));
+  const cette = auj().slice(0, 4);
+  return [...a].filter(x => x <= cette).sort().reverse();
+}
+function ficheLivre(an) {
+  const R = recettes(an), ans = anneesLivre(), sd = R.L.filter(x => x.sansDate).length;
+  let h = (ans.length > 1 ? '<div class="chips" style="margin-bottom:12px">' + ans.map(a => '<button class="chip' + (a === an ? " on" : "") + '" onclick="ficheLivre(\'' + a + '\')">' + a + "</button>").join("") + "</div>" : "");
+  h += '<div class="sumbox"><div class="muted small" style="font-weight:600">Total encaissé en ' + an + '</div><div class="big num" style="font-size:30px">' + eur(R.total) + '</div><div class="muted small">' + R.L.length + " paiement" + (R.L.length > 1 ? "s" : "") + " · pourboires exclus</div></div>";
+  h += '<div class="acts" style="display:flex;gap:10px;margin:14px 0">' + (R.L.length ? '<button class="btn pri" onclick="imprimerLivre(\'' + an + '\')">🖨️ PDF / imprimer</button><button class="btn" onclick="excelLivre(\'' + an + '\')">⬇️ Excel</button>' : "") + "</div>";
+  h += '<div class="card" style="padding:4px 12px">';
+  // Mois affichés : du premier paiement de l'année jusqu'au mois en cours (ou décembre pour une année passée)
+  const kMin = R.L.length ? Number(R.L[0].date.slice(5, 7)) : 1;
+  const kMax = an === auj().slice(0, 4) ? Number(auj().slice(5, 7)) : 12;
+  for (let k = kMax; k >= kMin; k--) {
+    const m = an + "-" + pad(k), l = R.L.filter(x => x.date.slice(0, 7) === m), t = l.reduce((a, x) => a + x.montant, 0);
+    const lab = nomMois(m).replace(/^./, c => c.toUpperCase());
+    if (!l.length) { h += '<div class="lr vide"><span>' + lab + "</span><span class=\"num\">—</span></div>"; continue; }
+    h += '<details class="mo"><summary class="lr"><span><b>' + lab + '</b> <small class="muted">· ' + l.length + '</small></span><span class="num"><b>' + eur(t) + '</b> <span class="chev" style="display:inline-block">›</span></span></summary><div class="ld">' +
+      l.map(x => '<div class="kv" onclick="fichePresta(' + x.r + ')"><span>' + esc(dNum(x.date).slice(0, 5)) + (x.sansDate ? "*" : "") + " · " + esc(x.client) + "<small>" + esc([x.nature, x.mode, x.facture].filter(Boolean).join(" · ")) + "</small></span><b>" + eur(x.montant) + "</b></div>").join("") + "</div></details>";
+  }
+  h += "</div>";
+  h += '<p class="legend" style="margin-top:12px">Chaque paiement est daté du jour où il a été reçu (date d\'acompte ou de solde).' + (sd ? " * " + sd + " paiement" + (sd > 1 ? "s" : "") + " sans date de réception : date de fin de la prestation utilisée." : "") + "</p>";
+  ouvrir("Livre des recettes", h);
+}
+const csvC = v => { v = String(v == null ? "" : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function excelLivre(an) {
+  const R = recettes(an);
+  const lignes = [["Date d'encaissement", "Client", "Nature de la prestation", "Montant (€)", "Mode de règlement", "N° de facture"]]
+    .concat(R.L.map(x => [dNum(x.date), x.client, x.nature, x.montant.toFixed(2).replace(".", ","), x.mode, x.facture]))
+    .concat([["", "", "Total " + an, R.total.toFixed(2).replace(".", ","), "", ""]]);
+  const blob = new Blob(["\ufeff" + lignes.map(l => l.map(csvC).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "Livre-des-recettes-" + an + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function imprimerLivre(an) {
+  const R = recettes(an);
+  let h = "<h1>Livre des recettes " + an + "</h1><p>Paw'Sitive · micro-entreprise · édité le " + esc(dNum(auj())) + " · montants encaissés, pourboires exclus</p>";
+  h += '<table><thead><tr><th>Date</th><th>Client</th><th>Nature</th><th>Règlement</th><th>Facture</th><th class="m">Montant</th></tr></thead><tbody>';
+  for (let k = 1; k <= 12; k++) {
+    const m = an + "-" + pad(k), l = R.L.filter(x => x.date.slice(0, 7) === m);
+    if (!l.length) continue;
+    h += l.map(x => "<tr><td>" + esc(dNum(x.date)) + "</td><td>" + esc(x.client) + "</td><td>" + esc(x.nature) + "</td><td>" + esc(x.mode) + "</td><td>" + esc(x.facture) + '</td><td class="m">' + eur(x.montant, true) + "</td></tr>").join("");
+    h += '<tr class="st"><td colspan="5">Total ' + esc(nomMois(m)) + '</td><td class="m">' + eur(l.reduce((a, x) => a + x.montant, 0), true) + "</td></tr>";
+  }
+  h += '</tbody><tfoot><tr><td colspan="5">Total ' + an + '</td><td class="m">' + eur(R.total, true) + "</td></tr></tfoot></table>";
+  $("print").innerHTML = h;
+  setTimeout(() => window.print(), 50);
+}
+
 function lignePresta(p) {
   const sub = [periode(p.debut, p.fin), (p.service || "").replace("Visite ou balade ", "").replace(" (sur devis)", ""), p.facture].filter(Boolean).join(" · ");
   const reste = nb(p.reste) > 0 && p.statut !== "Payé" ? '<small style="color:#B87412">reste ' + eur(p.reste) + "</small>" : estNb(p.pourboire) && p.pourboire > 0 ? '<small style="color:var(--pink)">+' + eur(p.pourboire) + " 💝</small>" : "";
