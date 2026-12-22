@@ -429,18 +429,22 @@ function statsMois(m) {
     pourb += nb(p.pourboire);
   });
   D.depenses.forEach(x => {
-    const mm = depMois(x);
-    if (!mm.m || k < mm.m || k > mm.n) return;
-    if (x.fv === "Fixe") fixes += mm.p; else if (x.fv === "Variable") vars += mm.p;
+    const v = depDuMois(x, m);
+    if (x.fv === "Fixe") fixes += v; else if (x.fv === "Variable") vars += v;
   });
   return { du, enc, urssaf, essence, ca, fixes, vars, pourb, nbP, reste: enc - urssaf - essence - fixes - vars };
 }
-function depMois(x) {
-  if (!x.date) return { m: 0, n: 0, p: 0 };
-  const m = x.debut ? ym(x.debut) : ym(x.date);
-  const n = x.fin ? ym(x.fin) : m;
-  const o = Math.max(1, n - m + 1);
-  return { m, n, p: nb(x.montant) / o, o };
+// Mêmes règles que les colonnes M à P de l'onglet Dépenses : début = début de période ou date, fin = fin de période ou début
+function depJours(x) {
+  if (!x.date) return { n: 0, p: 0 };
+  const s = x.debut || x.date, e = x.fin || s, n = Math.max(1, ecart(s, e) + 1);
+  return { s, e, n, p: nb(x.montant) / n };
+}
+// Part d'une dépense dans le mois « 2026-12 » : montant ÷ nb de jours × jours de la période tombant dans le mois
+function depDuMois(x, m) {
+  const dp = depJours(x), m1 = m + "-01", m2 = addJ(addM(m, 1) + "-01", -1);
+  const a = dp.s > m1 ? dp.s : m1, b = dp.e < m2 ? dp.e : m2;
+  return !dp.n || a > b ? 0 : dp.p * (ecart(a, b) + 1);
 }
 function resteAEncaisser() { return D.prestations.reduce((s, p) => s + nb(p.reste), 0); }
 function alertes() {
@@ -808,12 +812,12 @@ function vueArgent() {
   if (AR.filtre === "alertes") L = L.filter(p => String(p.alerte).startsWith("⚠️"));
   h += '<div class="card l">' + (L.length ? L.map(lignePresta).join("") : '<div class="empty">' + { mois: "Aucune prestation ce mois-ci.", encaisser: "Tout est encaissé.", facture: "Toutes les prestations ont leur facture.", alertes: "Rien à corriger." }[AR.filtre] + "</div>") + "</div>";
   if (AR.filtre === "encaisser" && L.length) h += '<p class="note" style="margin-top:-4px">Total à encaisser : <b>' + eur(L.reduce((x, p) => x + nb(p.reste), 0)) + "</b></p>";
-  const k = ym(MO + "-01"), dep = D.depenses.filter(x => { const m = depMois(x); return m.m && k >= m.m && k <= m.n; });
+  const dep = D.depenses.filter(x => depDuMois(x, MO) > 0 || (moisDe(x.debut || x.date) === MO && !nb(x.montant)));
   h += '<div class="ct hors"><h2>Dépenses</h2><button class="lk" onclick="formDepense()">' + ic("plus", "s") + "Ajouter</button></div>";
   return h + '<div class="card l">' + (dep.length ? dep.map(x => {
-    const m = depMois(x);
+    const n = depJours(x).n;
     return '<div class="row" onclick="formDepense(' + x.r + ')"><span class="av c">' + ic(x.fv === "Fixe" ? "rep" : "sac") + '</span><div class="n"><b>' + esc(x.desc) + "</b><small>" +
-      esc([x.cat, m.o > 1 ? eur(x.montant) + " sur " + m.o + " mois" : dCourt(x.date)].filter(Boolean).join(" · ")) + '</small></div><div class="a num">' + eur(m.p) + "</div></div>";
+      esc([x.cat, n > 1 ? eur(x.montant) + " sur " + n + " jours" : dCourt(x.date)].filter(Boolean).join(" · ")) + '</small></div><div class="a num">' + eur(depDuMois(x, MO)) + "</div></div>";
   }).join("") : '<div class="empty">Aucune dépense ce mois-ci.</div>') + "</div>";
 }
 function fichePourboires() {
@@ -1331,7 +1335,7 @@ function formDepense(r) {
   h += '<div class="f2">' + champ("dCa", "Catégorie", '<select id="dCa">' + opt(D.listes.categories, d.cat) + "</select>") + champ("dFv", "Fixe ou variable", '<select id="dFv">' + opt(D.listes.fixeVar, d.fv, false) + "</select>") + "</div>";
   h += champ("dPm", "Mode de paiement", '<select id="dPm">' + opt(D.listes.modes, d.mode) + "</select>");
   h += champ("dJu", "Justificatif (n° ticket / facture)", inp("dJu", d.justif));
-  h += '<details class="more"' + (d.debut || d.fin ? " open" : "") + '><summary>' + ic("d") + 'Charge sur plusieurs mois (assurance…)</summary><div class="f2">' + champ("dPd", "Début de la période", inp("dPd", d.debut, "date")) + champ("dPf", "Fin de la période", inp("dPf", d.fin, "date")) + '</div><p class="legend">Le montant est réparti sur chaque mois de la période (168 € sur 12 mois = 14 € par mois).</p></details>';
+  h += '<details class="more"' + (d.debut || d.fin ? " open" : "") + '><summary>' + ic("d") + 'Charge sur plusieurs mois (assurance…)</summary><div class="f2">' + champ("dPd", "Début de la période", inp("dPd", d.debut, "date")) + champ("dPf", "Fin de la période", inp("dPf", d.fin, "date")) + '</div><p class="legend">Le montant est réparti au jour près : 168 € sur 365 jours = 14,27 € pour un mois de 31 jours.</p></details>';
   h += '<button class="btn pri full gd" id="dOk" onclick="validerDepense(' + (x ? x.r : 0) + ')">' + (x ? "Enregistrer" : "Ajouter la dépense") + "</button>";
   if (x) h += '<div class="acts" style="margin-top:10px"><button class="btn dng" onclick="supprimerDepense(' + x.r + ',this)">Supprimer la dépense</button></div>';
   ouvrir(x ? "Dépense" : "Nouvelle dépense", h);
@@ -1424,7 +1428,7 @@ function ouvrirMenu() {
     h += sec("Google Sheets", kv("Dernière synchro agenda", esc(dhLisible(s.quand) || "-")) + kv("Résultat", esc(sansEmo(s.texte))) + kv("Taux URSSAF", esc(tauxTxt()) + " %") + kv("Consommation", esc(String(R.conso).replace(".", ",")) + " L/100 km") + kv("Essence", esc(nb(R.essence).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 3 })) + " €/L")) +
       '<p class="legend">Ces valeurs se changent dans l\'onglet Réglages du classeur.</p>';
   }
-  ouvrir("Menu", h + '<p class="note">Paw\'Sitive, version 7</p>');
+  ouvrir("Menu", h + '<p class="note">Paw\'Sitive, version 8</p>');
 }
 function ficheTarifs() {
   const p = x => (estNb(x) ? eur(x) : "-");
