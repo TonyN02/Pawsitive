@@ -166,6 +166,7 @@ button,.btn{transition:transform .15s var(--eo),background-color .2s}
 @keyframes pls{40%{transform:scale(1.2)}}
 .al{padding:12px 16px;border-radius:18px;background:#FBE3DC;color:var(--red);font-size:14.5px;font-weight:600;margin-bottom:12px}
 .al.o{background:var(--mielp);color:var(--amber)}
+.gm button.cg{background:var(--mielp)}
 
 /* Barre du bas */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -1px var(--line);padding:6px 8px calc(6px + var(--safe-b))}
@@ -446,6 +447,7 @@ function alertes() {
   const a = [];
   D.prestations.forEach(p => { if (String(p.alerte).startsWith("⚠️")) a.push({ p, txt: p.alerte.replace(/^⚠️\s*/, "") }); });
   D.animaux.forEach(n => { if (String(n.alerteTraitement).startsWith("⚠️")) a.push({ n, txt: n.nom + " : traitement, " + n.alerteTraitement.replace(/^⚠️\s*/, "") }); });
+  visitesEnConge().reverse().forEach(x => a.unshift({ v: x.v, txt: dRel(x.v.d) + " : pendant ton congé « " + x.c.l + " », à déplacer dans l'agenda" }));
   return a;
 }
 // Urgence d'un « à faire » (mêmes seuils que l'onglet À faire)
@@ -500,7 +502,7 @@ const IC = {
   coeur: "M12 20S4 15 4 9a4.300 4.300 0 0 1 8-2 4.300 4.300 0 0 1 8 2c0 6-8 11-8 11z", note: "M6 3h9l4 4v14H6zM9 12h7M9 16h5", pers: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c0-4 3.500-6 8-6s8 2 8 6",
   sac: "M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2", livre: "M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6", feuille: "M4 4h16v16H4zM4 9.500h16M4 15h16M10 9.500V20",
   cle: "M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8M11 12l9-9M16 7l3 3", qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v2M14 20h2M20 20v-1", print: "M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z",
-  bas: "M12 4v11M7 11l5 5 5-5M5 20h14", rep: "M4 10a8 8 0 0 1 14-3l2 2M20 4v5h-5M20 14a8 8 0 0 1-14 3l-2-2M4 20v-5h5", tag: "M3 12V4h8l10 10-8 8zM7.500 8h.01", star: "m12 3 2.800 5.800 6.200.8-4.500 4.400 1.100 6.300L12 17.300l-5.600 3 1.100-6.300L3 9.600l6.200-.8z"
+  bas: "M12 4v11M7 11l5 5 5-5M5 20h14", rep: "M4 10a8 8 0 0 1 14-3l2 2M20 4v5h-5M20 14a8 8 0 0 1-14 3l-2-2M4 20v-5h5", tag: "M3 12V4h8l10 10-8 8zM7.500 8h.01", conge: "M3 11a9 9 0 0 1 18 0zM12 11v9M9 20h6M12 2v0", star: "m12 3 2.800 5.800 6.200.8-4.500 4.400 1.100 6.300L12 17.300l-5.600 3 1.100-6.300L3 9.600l6.200-.8z"
 };
 const ic = (n, c) => '<svg class="ic' + (c ? " " + c : "") + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>';
 const patte = '<svg class="ic" style="fill:currentColor;stroke:none" aria-hidden="true"><use href="#patte"/></svg>';
@@ -709,7 +711,7 @@ function teteJour() {
 }
 function vueJour() {
   const j = auj(), vs = visitesDu(j), dm = visitesDu(addJ(j, 1));
-  let h = "";
+  let h = congeDu(j) ? '<div class="al o">' + ic("conge", "s") + " En congé aujourd'hui : " + esc(congeDu(j).l) + ", jusqu'au " + esc(dCourt(congeDu(j).f)) + "</div>" : "";
   if (vs.length) h += '<div class="card l"><div class="ct"><h2>' + plur(vs.length, "visite") + ' aujourd\'hui</h2><button class="lk" onclick="onglet(\'planning\')">Planning</button></div>' + vs.map(ligneVisite).join("") + "</div>";
   h += bandeauURSSAF();
   if (dm.length) h += '<div class="card l"><div class="ct"><h2>Demain</h2><span class="pill">' + plur(dm.length, "visite") + "</span></div>" + dm.map(ligneVisite).join("") + "</div>";
@@ -718,11 +720,12 @@ function vueJour() {
   h += '<div class="card l"><div class="ct"><h2>À faire</h2><button class="lk" onclick="onglet(\'afaire\')">Tout voir (' + taches.length + ")</button></div>" +
     (urg.length ? urg.slice(0, 5).map(t => ligneTache(t, true)).join("") : '<div class="empty">Rien d\'urgent.' + (taches[0] ? "<br>Prochain : " + esc(taches[0].quoi) + ", " + esc(dRel(taches[0].date)) : "") + "</div>") + "</div>";
 
+  h += carteClesARendre();
   const al = alertes();
   if (al.length) h += '<div class="card l"><div class="ct"><h2>À corriger</h2><span class="pill r">' + al.length + "</span></div>" +
     al.slice(0, 3).map(a => {
-      const n = a.p ? a.p.animal : a.n.nom;
-      return '<div class="row" onclick="' + (a.p ? "fichePresta(" + a.p.r : "ficheAnimal(" + a.n.r) + ')">' + bulle(n) + '<div class="n w"><b>' + esc(n + (a.p && a.p.client ? " · " + a.p.client : "")) + '</b><small class="neg">' + esc(a.txt) + "</small></div>" + ic("d") + "</div>";
+      const n = a.v ? a.v.animal || a.v.titre : a.p ? a.p.animal : a.n.nom;
+      return '<div class="row" onclick="' + (a.v ? "ficheVisite(" + D.visites.indexOf(a.v) : a.p ? "fichePresta(" + a.p.r : "ficheAnimal(" + a.n.r) + ')">' + bulle(n) + '<div class="n w"><b>' + esc(n + (a.p && a.p.client ? " · " + a.p.client : "")) + '</b><small class="neg">' + esc(a.txt) + "</small></div>" + ic("d") + "</div>";
     }).join("") + (al.length > 3 ? '<button class="lk" onclick="AR.filtre=\'alertes\';onglet(\'argent\')">Voir les ' + al.length + "</button>" : "") + "</div>";
 
   const m = j.slice(0, 7), s = statsMois(m), va = "MO='" + m + "';onglet('argent')";
@@ -748,25 +751,26 @@ function vueMois() {
   for (let k = 1; k <= n; k++) {
     const d = m + "-" + pad(k), vs = visitesDu(d), noms = [...new Set(vs.flatMap(nomsDe))];
     tot += vs.length;
-    g += '<button class="' + [vs.length ? "" : "v", d === j ? "j" : "", d === PL.jour ? "on" : ""].join(" ") + '" aria-label="' + esc(dLong(d) + ", " + plur(vs.length, "visite")) + '" onclick="PL.jour=\'' + d + '\';rendre()">' + k + "<em>" + noms.slice(0, 3).map(x => '<i style="background:' + couleur(x) + '"></i>').join("") + "</em></button>";
+    g += '<button class="' + [vs.length ? "" : "v", d === j ? "j" : "", d === PL.jour ? "on" : "", congeDu(d) ? "cg" : ""].join(" ") + '" aria-label="' + esc(dLong(d) + ", " + plur(vs.length, "visite") + (congeDu(d) ? ", congé" : "")) + '" onclick="PL.jour=\'' + d + '\';rendre()">' + k + "<em>" + noms.slice(0, 3).map(x => '<i style="background:' + couleur(x) + '"></i>').join("") + "</em></button>";
   }
   // Les mois au bord de la fenêtre envoyée par le script sont incomplets : on le dit
   const coupe = m === mini || m === maxi ? " affichées (mois incomplet ici, voir le Calendrier du Google Sheets)" : " ce mois-ci";
   const vs = visitesDu(PL.jour), ts = D.afaire.filter(t => !t.fait && t.date === PL.jour);
-  return '<div class="card"><div class="mnav" style="margin:-8px -6px 6px">' + nav(-1, "g", "Mois précédent") + '<div class="lab">' + esc(moisLab(m)) + "</div>" + nav(1, "d", "Mois suivant") + '</div><div class="gm">' + g + '</div><div class="small muted" style="margin-top:10px;text-align:center">' + plur(tot, "visite") + coupe + "</div></div>" +
-    '<div class="card l"><div class="ct"><h2 class="maj">' + esc(dLong(PL.jour)) + "</h2></div>" + (vs.map(ligneVisite).join("") + ts.map(t => ligneTache(t, true)).join("") || '<div class="empty">Rien ce jour-là.</div>') + "</div>";
+  return blocConges() + '<div class="card"><div class="mnav" style="margin:-8px -6px 6px">' + nav(-1, "g", "Mois précédent") + '<div class="lab">' + esc(moisLab(m)) + "</div>" + nav(1, "d", "Mois suivant") + '</div><div class="gm">' + g + '</div><div class="small muted" style="margin-top:10px;text-align:center">' + plur(tot, "visite") + coupe + "</div></div>" +
+    '<div class="card l"><div class="ct"><h2 class="maj">' + esc(dLong(PL.jour)) + "</h2>" + (congeDu(PL.jour) ? '<span class="pill o">Congé</span>' : "") + "</div>" + (vs.map(ligneVisite).join("") + ts.map(t => ligneTache(t, true)).join("") || '<div class="empty">Rien ce jour-là.</div>') + "</div>";
 }
 function vueListe() {
   const j = auj(), passe = PL.mode === "passe";
   const deb = passe ? addJ(j, -PL.jours) : j, fin = passe ? addJ(j, -1) : addJ(j, PL.jours - 1);
   const noms = [...new Set(D.visites.filter(v => v.d >= deb && v.d <= fin).flatMap(nomsDe).concat(PL.animal || []))].sort((a, b) => a.localeCompare(b, "fr"));
   const garde = v => !PL.animal || nomsDe(v).includes(PL.animal);
-  let h = noms.length > 1 ? '<div class="chips"><button class="chip' + (!PL.animal ? " on" : "") + '" onclick="PL.animal=\'\';rendre()">Tous</button>' +
-    noms.map(n => '<button class="chip' + (PL.animal === n ? " on" : "") + '" onclick="PL.animal=' + jsq(n) + ';rendre()"><i style="background:' + couleur(n) + '"></i>' + esc(n) + "</button>").join("") + "</div>" : "", corps = "";
+  let h = passe ? "" : blocConges(), corps = "";
+  h += noms.length > 1 ? '<div class="chips"><button class="chip' + (!PL.animal ? " on" : "") + '" onclick="PL.animal=\'\';rendre()">Tous</button>' +
+    noms.map(n => '<button class="chip' + (PL.animal === n ? " on" : "") + '" onclick="PL.animal=' + jsq(n) + ';rendre()"><i style="background:' + couleur(n) + '"></i>' + esc(n) + "</button>").join("") + "</div>" : "";
   for (let k = 0; k < PL.jours; k++) {
     const d = passe ? addJ(j, -1 - k) : addJ(j, k), vs = visitesDu(d).filter(garde), ts = PL.animal ? [] : D.afaire.filter(t => !t.fait && t.date === d);
     if (!vs.length && !ts.length) continue;
-    corps += '<div class="smd' + (d === j ? " today" : "") + '"><span>' + esc(d === j ? "Aujourd'hui, " + dLong(d) : k === 1 && !passe ? "Demain, " + dLong(d) : dLong(d)) + "</span><span>" + (vs.length ? plur(vs.length, "visite") : "") + "</span></div>" +
+    corps += '<div class="smd' + (d === j ? " today" : "") + '"><span>' + esc(d === j ? "Aujourd'hui, " + dLong(d) : k === 1 && !passe ? "Demain, " + dLong(d) : dLong(d)) + (congeDu(d) ? ", congé" : "") + "</span><span>" + (vs.length ? plur(vs.length, "visite") : "") + "</span></div>" +
       '<div class="card l">' + vs.map(ligneVisite).join("") + ts.map(t => ligneTache(t, true)).join("") + "</div>";
   }
   h += corps || '<div class="card"><div class="empty">' + (passe ? "Aucune visite sur cette période." : "Aucune visite prévue.") + "</div></div>";
@@ -968,7 +972,8 @@ function vueFiches() {
   const q = norm(FI.q).trim(), an = FI.vue === "animaux";
   const A = D.animaux.filter(a => !q || norm([a.nom, a.proprio, a.race, a.type].join(" ")).includes(q)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   const C = D.clients.filter(c => !q || norm([c.nom, c.ville, c.adresse, c.tel].join(" ")).includes(q)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
-  let h = '<div class="seg"><button class="' + (an ? "on" : "") + '" onclick="FI.vue=\'animaux\';rendre()">Animaux (' + A.length + ')</button><button class="' + (an ? "" : "on") + '" onclick="FI.vue=\'clients\';rendre()">Clients (' + C.length + ")</button></div>";
+  let h = '<div class="seg"><button class="' + (an ? "on" : "") + '" onclick="FI.vue=\'animaux\';rendre()">Animaux (' + A.length + ')</button><button class="' + (an ? "" : "on") + '" onclick="FI.vue=\'clients\';rendre()">Clients (' + C.length + ')</button><button class="' + (FI.vue === "cles" ? "on" : "") + '" onclick="FI.vue=\'cles\';rendre()">Clés (' + clesChezMoi().length + ")</button></div>";
+  if (FI.vue === "cles") return h.replace('class="on" onclick="FI.vue=\'clients\'', 'class="" onclick="FI.vue=\'clients\'') + vueCles(q);
   if (an) return h + '<div class="card l">' + (A.map(a => {
     const al = String(a.alerteTraitement).startsWith("⚠️"), pro = /^\d{4}-/.test(a.prochaine) ? "prochaine garde " + dRel(a.prochaine).toLowerCase() : "";
     return '<div class="row" onclick="ficheAnimal(' + a.r + ')">' + bulle(a.nom) + '<div class="n"><b>' + esc(a.nom) + (vide(a.medicament) ? "" : ic("soin", "s")) + "</b><small" + (al ? ' class="neg">Traitement : ' + esc(sansEmo(a.alerteTraitement)) : ">" + esc([a.race || a.type, a.proprio, pro].filter(Boolean).join(" · "))) + "</small></div>" + ic("d") + "</div>";
@@ -1131,6 +1136,7 @@ function ficheClient(r) {
   let h = '<div class="sst">' + esc([c.type, c.zone, estNb(c.km) ? "à " + km(c.km) : ""].filter(Boolean).join(" · ")) + "</div>" + boutonsContact(c);
   h += sec("", kv("Téléphone", c.tel ? '<a href="tel:' + telBrut(c.tel) + '">' + esc(telJoli(c.tel)) + "</a>" : "") + kv("E-mail", c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + "</a>" : "") +
     kv("Adresse", esc(adresseClient(c))) + kv("Nous a trouvés via", esc(c.source)) + kv("Avis laissé", esc(c.avis)));
+  h += blocCles(c);
   h += sec("Bilan", kv("Prestations", String(nb(c.nbPresta))) + kv("Total payé", eur(c.totalPaye)) + kv("Pourboires", pourb ? eur(pourb) : "") + kv("Reste à payer", du ? '<span class="neg">' + eur(du) + "</span>" : ""));
   if (!vide(c.notes)) h += sec("Notes", '<div class="txt">' + esc(c.notes) + "</div>", "note");
   h += '<div class="sec"><h4>Animaux</h4>' + an.map(a => '<div class="row" onclick="ficheAnimal(' + a.r + ')">' + bulle(a.nom) + '<div class="n"><b>' + esc(a.nom) + "</b><small>" + esc(a.race || a.type) + "</small></div>" + ic("d") + "</div>").join("") +
@@ -1138,6 +1144,93 @@ function ficheClient(r) {
   h += sec("Prestations", ps.slice(0, 8).map(lignePresta).join(""));
   ouvrir(esc(c.nom), h, '<button class="ib" onclick="formClient(' + c.r + ')" aria-label="Modifier">' + ic("edit") + "</button>");
 }
+
+/* ───────── Clés chez moi ───────── */
+const cleDe = nom => (D.cles || {})[nom] || null;
+function clesChezMoi() {
+  return Object.keys(D.cles || {}).filter(n => D.cles[n].ks === "moi").map(n => ({ nom: n, c: clientDe(n), k: D.cles[n] }))
+    .sort((a, b) => (a.k.kd || "9999").localeCompare(b.k.kd || "9999") || a.nom.localeCompare(b.nom, "fr"));
+}
+const enRetard = k => !!k.kd && k.kd <= auj();
+function txtRendre(k) {
+  if (!k.kd) return "pas de date de retour";
+  const e = ecart(auj(), k.kd);
+  return e < 0 ? "à rendre depuis le " + dCourt(k.kd) : e === 0 ? "à rendre aujourd'hui" : e === 1 ? "à rendre demain" : "à rendre le " + dCourt(k.kd);
+}
+function ligneCle(x, court) {
+  return '<div class="row"' + (x.c ? ' onclick="ficheClient(' + x.c.r + ')"' : "") + '><span class="av c">' + ic("cle") + '</span><div class="n w"><b>' + esc(x.nom) + "</b><small" + (enRetard(x.k) ? ' class="neg"' : "") + ">" +
+    esc([court ? "" : x.k.kn, txtRendre(x.k)].filter(Boolean).join(" · ")) + '</small></div><button class="btn sm" onclick="event.stopPropagation();clesRendues(' + jsq(x.nom) + ',this)">Rendues</button></div>';
+}
+function vueCles(q) {
+  const L = clesChezMoi().filter(x => !q || norm(x.nom + " " + x.k.kn).includes(q));
+  return '<div class="card l">' + (L.map(x => ligneCle(x)).join("") || '<div class="empty">Aucune clé chez toi.</div>') + '</div><p class="note">Pour noter des clés : fiche du client, puis « J\'ai ses clés ».</p>';
+}
+function carteClesARendre() {
+  const L = clesChezMoi().filter(x => x.k.kd && ecart(auj(), x.k.kd) <= 2);
+  return L.length ? '<div class="card l"><div class="ct"><h2>Clés à rendre</h2><button class="lk" onclick="FI.vue=\'cles\';onglet(\'fiches\')">Toutes</button></div>' + L.map(x => ligneCle(x, true)).join("") + "</div>" : "";
+}
+function blocCles(c) {
+  const k = cleDe(c.nom), moi = k && k.ks === "moi";
+  const h = kv("Où sont-elles", esc(!k ? "Pas de clé" : moi ? "Chez moi" : "Rendues au client")) + (moi ? kv("Repère", esc(k.kn)) + kv("À rendre le", k.kd ? '<span class="' + (enRetard(k) ? "neg" : "") + '">' + esc(dNum(k.kd)) + "</span>" : "") : "") +
+    '<div class="acts" style="margin-top:8px">' + (moi ? '<button class="btn sm" onclick="clesRendues(' + jsq(c.nom) + ',this)">Clés rendues</button>' : "") + '<button class="btn sm" onclick="formCle(' + jsq(c.nom) + ')">' + (moi ? "Modifier" : "J'ai ses clés") + "</button></div>";
+  return sec("Clés", h, "cle");
+}
+function formCle(nom) {
+  const k = cleDe(nom) || {}, ks = k.ks || "moi";
+  let h = champ("kSt", "Où sont les clés", '<select id="kSt" onchange="$(\'kMoi\').hidden=this.value!==\'moi\'">' +
+    [["moi", "Chez moi"], ["rendue", "Rendues au client"], ["", "Pas de clé"]].map(o => '<option value="' + o[0] + '"' + (o[0] === ks ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select>");
+  h += '<div id="kMoi"' + (ks === "moi" ? "" : " hidden") + ">" + champ("kRe", "Repère de la clé", inp("kRe", k.kn, "text", 'placeholder="Trousseau rouge, clé et badge"')) +
+    champ("kDa", "À rendre le", inp("kDa", k.kd, "date"), "Facultatif. Un rappel s'affiche sur Aujourd'hui 2 jours avant.") + "</div>";
+  h += '<button class="btn pri full" id="kOk" onclick="validerCle(' + jsq(nom) + ')">Enregistrer</button>';
+  ouvrir("Clés de " + esc(nom), h);
+}
+function validerCle(nom) {
+  const ks = val("kSt");
+  ecrire("cle", { client: nom, ks, kn: ks === "moi" ? val("kRe") : "", kd: ks === "moi" ? val("kDa") : "" }, $("kOk")).then(ok => { if (ok) rouvrirClient(nom); });
+}
+function clesRendues(nom, btn) { const k = cleDe(nom) || {}; ecrire("cle", { client: nom, ks: "rendue", kn: k.kn || "" }, btn).then(ok => { if (ok && SHEET_OUVERT) rouvrirClient(nom); }); }
+function rouvrirClient(nom) { const c = clientDe(nom); if (c) ficheClient(c.r); else fermer(); }
+
+/* ───────── Congés ───────── */
+const congeDu = d => (D.conges || []).find(c => c.d <= d && d <= c.f);
+const visitesPendant = c => D.visites.filter(v => v.d >= c.d && v.d <= c.f);
+function visitesEnConge() {
+  const j = auj(), L = [];
+  (D.conges || []).forEach(c => visitesPendant(c).forEach(v => { if (v.d >= j) L.push({ v, c }); }));
+  return L.sort((a, b) => a.v.d.localeCompare(b.v.d));
+}
+const periodeConge = c => (c.d === c.f ? "le " + dCourt(c.d) : "du " + dCourt(c.d) + " au " + dCourt(c.f));
+function blocConges() {
+  const L = (D.conges || []).filter(c => c.f >= auj());
+  return (L.length ? '<div class="card l">' + L.map(c => {
+    const n = visitesPendant(c).length;
+    return '<div class="row" onclick="formConge(' + jsq(c.id) + ')"><span class="av c">' + ic("conge") + '</span><div class="n w"><b>' + esc(c.l) + "</b><small" + (n ? ' class="neg"' : "") + ">" + esc(periodeConge(c) + (n ? ", " + plur(n, "visite") + " à déplacer" : "")) + "</small></div>" + ic("d") + "</div>";
+  }).join("") + "</div>" : "") + '<button class="btn full" style="margin-bottom:14px" onclick="formConge()">' + ic("conge") + "Poser un congé</button>";
+}
+function formConge(id) {
+  const c = id ? (D.conges || []).find(x => x.id === id) : null, x = c || { l: "Congé", d: "", f: "" };
+  let h = champ("gLi", "Nom", inp("gLi", x.l, "text", 'placeholder="Vacances, rendez-vous"'));
+  h += '<div class="f2">' + champ("gDu", "Du", inp("gDu", x.d, "date", 'oninput="majConge()"')) + champ("gAu", "Au (inclus)", inp("gAu", x.f, "date", 'oninput="majConge()"')) + "</div>";
+  h += '<div class="sumbox" id="gSum"></div><button class="btn pri full" id="gOk" onclick="validerConge(' + (c ? jsq(c.id) : "") + ')">' + (c ? "Enregistrer" : "Poser le congé") + "</button>";
+  if (c) h += '<button class="btn dng full" onclick="supprimerConge(' + jsq(c.id) + ',this)">Supprimer ce congé</button>';
+  ouvrir(c ? esc(c.l) : "Poser un congé", h);
+  majConge();
+}
+function majConge() {
+  const d = val("gDu"), f = val("gAu") || d, el = $("gSum"); if (!el) return;
+  if (!d) { el.innerHTML = "Ces jours seront bloqués dans ton Google Agenda pour ne rien y caler."; return; }
+  if (f < d) { el.innerHTML = '<span class="warn">La fin doit être après le début.</span>'; return; }
+  const vs = visitesPendant({ d, f }), n = ecart(d, f) + 1;
+  el.innerHTML = "<b>" + plur(n, "jour") + "</b> bloqué" + (n > 1 ? "s" : "") + " dans ton Google Agenda." +
+    (vs.length ? '<div class="warn" style="margin-top:6px">' + plur(vs.length, "visite") + " déjà prévue" + (vs.length > 1 ? "s" : "") + " : " + esc([...new Set(vs.map(v => (v.animal || v.titre) + " le " + dNum(v.d).slice(0, 5)))].slice(0, 6).join(", ")) + ". À déplacer dans l'agenda.</div>" : "");
+}
+function validerConge(id) {
+  const d = val("gDu"), f = val("gAu") || d;
+  if (!d) return toast("Indique la date de début", true);
+  if (f < d) return toast("La fin doit être après le début", true);
+  ecrire("conge", { id: id || "", l: val("gLi"), d, f }, $("gOk")).then(ok => { if (ok) fermer(); });
+}
+function supprimerConge(id, btn) { ecrire("congeSuppr", { id }, btn).then(ok => { if (ok) fermer(); }); }
 
 /* ───────── formulaires ───────── */
 const opt = (l, v, vide) => (vide !== false ? '<option value="">' + (vide || "-") + "</option>" : "") + l.concat(v && !l.includes(v) ? [v] : []).map(x => "<option" + (x === v ? " selected" : "") + ">" + esc(x) + "</option>").join("");
@@ -1314,7 +1407,7 @@ const ligneMenu = (i, t, s, f) => '<div class="row" onclick="' + f + '"><span cl
 function ouvrirAjout() {
   if (!D) return;
   ouvrir("Ajouter", '<div class="card l">' + ligneMenu("argent", "Un paiement reçu", "Choisir la prestation à encaisser", "choisirPaiement()") + ligneMenu("afaire", "Un « à faire »", "Relance, devis, rappel, avec notification", "formAfaire()") +
-    ligneMenu("sac", "Une dépense", "Matériel, produits, assurance", "formDepense()") + ligneMenu("pers", "Un client", "Les km se calculent tout seuls", "formClient()") + ligneMenu("patte", "Un animal", "Fiche, repas, médicaments", "formAnimal()") + "</div>" +
+    ligneMenu("sac", "Une dépense", "Matériel, produits, assurance", "formDepense()") + ligneMenu("pers", "Un client", "Les km se calculent tout seuls", "formClient()") + ligneMenu("patte", "Un animal", "Fiche, repas, médicaments", "formAnimal()") + ligneMenu("conge", "Un congé", "Bloque ces jours dans ton agenda", "formConge()") + "</div>" +
     '<p class="note">Une visite ou une garde ? Ajoute-la dans Google Agenda, elle arrive ici toute seule.</p>');
 }
 function choisirPaiement() {
@@ -1327,11 +1420,11 @@ function ouvrirMenu() {
   let h = '<div class="card l">' + (D ? ligneMenu("feuille", "Ouvrir le Google Sheets", "Tout ce que tu saisis ici est écrit dedans", "window.open('" + esc(D.fichier) + "','_blank','noopener')") + ligneMenu("tag", "Tarifs", "La grille par zone", "ficheTarifs()") + ligneMenu("rep", "Synchroniser l'agenda", "Sinon c'est automatique, toutes les 5 min", "synchroniser(this)") : "") +
     ligneMenu("qr", "Connecter un autre téléphone", "QR code ou lien de connexion", "partager()") + ligneMenu("cle", "Adresse du script et clé", "Pour changer de connexion", "ouvrirConnexion()") + "</div>";
   if (D) {
-    if (nb(D.v) < 3) h += '<div class="al o">Le script du Google Sheets est en version ' + nb(D.v) + " : la version 3 (App.gs) reste à déployer. L'appli marche, mais les déclarations URSSAF ne sont pas encore rangées dans le classeur.</div>";
+    if (nb(D.v) < 4) h += '<div class="al o">Le script du Google Sheets est en version ' + nb(D.v) + " : la version 4 (App.gs) reste à déployer. L'appli marche, mais les clés et les congés ne peuvent pas encore être enregistrés.</div>";
     h += sec("Google Sheets", kv("Dernière synchro agenda", esc(dhLisible(s.quand) || "-")) + kv("Résultat", esc(sansEmo(s.texte))) + kv("Taux URSSAF", esc(tauxTxt()) + " %") + kv("Consommation", esc(String(R.conso).replace(".", ",")) + " L/100 km") + kv("Essence", esc(nb(R.essence).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 3 })) + " €/L")) +
       '<p class="legend">Ces valeurs se changent dans l\'onglet Réglages du classeur.</p>';
   }
-  ouvrir("Menu", h + '<p class="note">Paw\'Sitive, version 6</p>');
+  ouvrir("Menu", h + '<p class="note">Paw\'Sitive, version 7</p>');
 }
 function ficheTarifs() {
   const p = x => (estNb(x) ? eur(x) : "-");
