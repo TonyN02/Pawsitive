@@ -1153,11 +1153,12 @@ function ficheClient(r) {
 const presNouv = p => p.zone === "Nouvelle grille";
 const deuxGrilles = () => nb(D.v) >= 5;
 const nouvelleLe = (grille, du, jour) => grille === "Nouvelle" && (!du || jour >= du);
+const kmMax = () => nb(D.reglages.kmMax) || 20;   // au-delà : sur devis (Tarifs M7)
 function supplementKm(c) { return estNb(c.km) ? nb(D.reglages.parKm) * Math.max(0, Math.ceil(Math.round((c.km - nb(D.reglages.kmCompris)) * 100) / 100)) : 0; }
 function blocGrille(c) {
   if (!deuxGrilles()) return "";
   const nouv = c.grille === "Nouvelle", sup = nouv ? supplementKm(c) : 0;
-  return sec("Tarifs", kv("Grille tarifaire", esc(!nouv ? "Ancienne" : c.grilleDu ? "Nouvelle dès le " + dNum(c.grilleDu) : "Nouvelle")) + kv("Distance", sup ? "+ " + eur(sup) + " par visite" : "") +
+  return sec("Tarifs", kv("Grille tarifaire", esc(!nouv ? "Ancienne" : c.grilleDu ? "Nouvelle dès le " + dNum(c.grilleDu) : "Nouvelle")) + kv("Distance", nouv && nb(c.km) > kmMax() ? "Plus de " + km(kmMax()) + " : sur devis" : sup ? "+ " + eur(sup) + " par visite" : "") +
     '<div class="acts" style="margin-top:8px"><button class="btn sm" onclick="formGrille(' + jsq(c.nom) + ')">' + (nouv ? "Changer de grille" : "Nouveau contrat") + "</button></div>", "tag");
 }
 function formGrille(nom) {
@@ -1469,7 +1470,7 @@ function ouvrirMenu() {
     h += sec("Google Sheets", kv("Dernière synchro agenda", esc(dhLisible(s.quand) || "-")) + kv("Résultat", esc(sansEmo(s.texte))) + kv("Taux URSSAF", esc(tauxTxt()) + " %") + kv("Consommation", esc(String(R.conso).replace(".", ",")) + " L/100 km") + kv("Essence", esc(nb(R.essence).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 3 })) + " €/L")) +
       '<p class="legend">Ces valeurs se changent dans l\'onglet Réglages du classeur.</p>';
   }
-  ouvrir("Menu", h + '<p class="note"><img src="logo.svg" alt="Paw\'Sitive" width="1500" height="368" style="display:block;width:140px;height:auto;margin:0 auto 6px">Version 12</p>');
+  ouvrir("Menu", h + '<p class="note"><img src="logo.svg" alt="Paw\'Sitive" width="1500" height="368" style="display:block;width:140px;height:auto;margin:0 auto 6px">Version 13</p>');
 }
 function ficheTarifs(ancienne) {
   const p = x => (estNb(x) ? eur(x) : "-"), R = D.reglages, deux = deuxGrilles(), anc = ancienne === true || !deux;
@@ -1482,7 +1483,7 @@ function ficheTarifs(ancienne) {
   } else {
     const k = nb(R.kmCompris);
     h += table(["Service", "Jusqu'à " + km(k)], D.services.filter(s => nb(s.nouv)).map(s => [esc(s.nom), p(s.nouv)])) +
-      '<p class="legend">Pour les nouveaux clients et les nouveaux contrats. Au-delà de ' + km(k) + " : + " + eur(nb(R.parKm)) + " par km commencé et par visite, compté sur l'aller. " + ferie + "Tout le reste est sur devis. ";
+      '<p class="legend">Pour les nouveaux clients et les nouveaux contrats. Au-delà de ' + km(k) + " : + " + eur(nb(R.parKm)) + " par km commencé et par visite, compté sur l'aller, jusqu'à " + km(kmMax()) + ". Plus loin : sur devis. " + ferie + "Tout le reste est sur devis. ";
   }
   ouvrir("Tarifs", h + "Les prix se changent dans l'onglet Tarifs du Google Sheets.</p>", "", deux && ancienne !== undefined);
 }
