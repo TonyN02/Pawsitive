@@ -248,11 +248,11 @@ table.tf{width:100%;border-collapse:collapse;font-size:15px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast button{color:var(--rose);font-weight:700;min-height:44px;margin:-12px -10px -12px 8px;padding:0 10px}.toast.on button{pointer-events:auto}
 .toast.err{background:var(--red)}
-.cx{position:fixed;inset:0;background:var(--rose);z-index:90;display:none;padding:24px;overflow:auto}
+.cx{position:fixed;inset:0;background:#FAF3EA;z-index:90;display:none;padding:24px;overflow:auto}
 .cx.on{display:grid;place-items:center}
 .cxb{width:100%;max-width:420px}
 .cxb h3{font:600 44px/1 Fraunces,Georgia,serif;letter-spacing:-.03em;margin:14px 0 10px}
-.cxb .patte{width:64px;height:64px;color:var(--fonce)}
+.cxb .cxl{margin:0 0 18px}.cxb .cxl img{display:block;width:min(300px,80%);height:auto;margin-left:-6px}
 .cxb .f label{color:var(--cacao)}
 .cxp{font-size:16px;margin-bottom:22px;line-height:1.5}
 .cxe{color:#7E1E0B;font-size:15px;font-weight:600;min-height:20px;margin:2px 4px 12px}
@@ -301,8 +301,7 @@ table.tf{width:100%;border-collapse:collapse;font-size:15px}
 <div id="print"></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="cx" id="cx"><div class="cxb">
-  <svg class="patte"><use href="#patte"/></svg>
-  <h3>Paw'Sitive</h3>
+  <h3 class="cxl"><img src="logo.svg" alt="Paw'Sitive" width="1500" height="368"></h3>
   <p class="cxp">Relie l'appli au Google Sheets, une seule fois. Le plus simple : ouvrir le lien de connexion ou scanner le QR code.</p>
   <div class="f"><label for="cxU">Adresse du script (se termine par /exec)</label><input id="cxU" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   <div class="f"><label for="cxK">Clé de l'appli</label><input id="cxK" placeholder="Colle la clé ici" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
@@ -1428,7 +1427,7 @@ function ouvrirMenu() {
     h += sec("Google Sheets", kv("Dernière synchro agenda", esc(dhLisible(s.quand) || "-")) + kv("Résultat", esc(sansEmo(s.texte))) + kv("Taux URSSAF", esc(tauxTxt()) + " %") + kv("Consommation", esc(String(R.conso).replace(".", ",")) + " L/100 km") + kv("Essence", esc(nb(R.essence).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 3 })) + " €/L")) +
       '<p class="legend">Ces valeurs se changent dans l\'onglet Réglages du classeur.</p>';
   }
-  ouvrir("Menu", h + '<p class="note">Paw\'Sitive, version 8</p>');
+  ouvrir("Menu", h + '<p class="note"><img src="logo.svg" alt="Paw\'Sitive" width="1500" height="368" style="display:block;width:140px;height:auto;margin:0 auto 6px">Version 9</p>');
 }
 function ficheTarifs() {
   const p = x => (estNb(x) ? eur(x) : "-");
