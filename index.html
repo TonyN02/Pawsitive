@@ -1136,10 +1136,10 @@ function ficheClient(r) {
   const c = D.clients.find(x => x.r === r); if (!c) return;
   const ps = D.prestations.filter(p => p.client === c.nom), an = D.animaux.filter(a => a.proprio.trim() === c.nom.trim());
   const pourb = ps.reduce((s, p) => s + nb(p.pourboire), 0), du = ps.reduce((s, p) => s + nb(p.reste), 0);
-  let h = '<div class="sst">' + esc([c.type, c.grille === "Nouvelle" && !c.grilleDu ? "" : c.zone, estNb(c.km) ? "à " + km(c.km) : ""].filter(Boolean).join(" · ")) + "</div>" + boutonsContact(c);
+  let h = '<div class="sst">' + esc([c.type, c.zone, estNb(c.km) ? "à " + km(c.km) : ""].filter(Boolean).join(" · ")) + "</div>" + boutonsContact(c);
   h += sec("", kv("Téléphone", c.tel ? '<a href="tel:' + telBrut(c.tel) + '">' + esc(telJoli(c.tel)) + "</a>" : "") + kv("E-mail", c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + "</a>" : "") +
     kv("Adresse", esc(adresseClient(c))) + kv("Nous a trouvés via", esc(c.source)) + kv("Avis laissé", esc(c.avis)));
-  h += blocGrille(c) + blocCles(c);
+  h += blocCles(c);
   h += sec("Bilan", kv("Prestations", String(nb(c.nbPresta))) + kv("Total payé", eur(c.totalPaye)) + kv("Pourboires", pourb ? eur(pourb) : "") + kv("Reste à payer", du ? '<span class="neg">' + eur(du) + "</span>" : ""));
   if (!vide(c.notes)) h += sec("Notes", '<div class="txt">' + esc(c.notes) + "</div>", "note");
   h += '<div class="sec"><h4>Animaux</h4>' + an.map(a => '<div class="row" onclick="ficheAnimal(' + a.r + ')">' + bulle(a.nom) + '<div class="n"><b>' + esc(a.nom) + "</b><small>" + esc(a.race || a.type) + "</small></div>" + ic("d") + "</div>").join("") +
@@ -1149,45 +1149,10 @@ function ficheClient(r) {
 }
 
 /* ───────── Deux grilles tarifaires ───────── */
-// Le prix vient du classeur (Prestations M). Ici : quelle grille pour quel client, et à partir de quand.
+// La synchro choisit la grille selon le jour où la visite a été notée dans l'agenda (Tarifs M8, Prestations AR).
+// Le prix vient du classeur (Prestations M). Ici, on peut seulement corriger la grille d'une garde.
 const presNouv = p => p.zone === "Nouvelle grille";
-const deuxGrilles = () => nb(D.v) >= 5;
-const nouvelleLe = (grille, du, jour) => grille === "Nouvelle" && (!du || jour >= du);
-const kmMax = () => nb(D.reglages.kmMax) || 20;   // au-delà : sur devis (Tarifs M7)
-function supplementKm(c) { return estNb(c.km) ? nb(D.reglages.parKm) * Math.max(0, Math.ceil(Math.round((c.km - nb(D.reglages.kmCompris)) * 100) / 100)) : 0; }
-function blocGrille(c) {
-  if (!deuxGrilles()) return "";
-  const nouv = c.grille === "Nouvelle", sup = nouv ? supplementKm(c) : 0;
-  return sec("Tarifs", kv("Grille tarifaire", esc(!nouv ? "Ancienne" : c.grilleDu ? "Nouvelle dès le " + dNum(c.grilleDu) : "Nouvelle")) + kv("Distance", nouv && nb(c.km) > kmMax() ? "Plus de " + km(kmMax()) + " : sur devis" : sup ? "+ " + eur(sup) + " par visite" : "") +
-    '<div class="acts" style="margin-top:8px"><button class="btn sm" onclick="formGrille(' + jsq(c.nom) + ')">' + (nouv ? "Changer de grille" : "Nouveau contrat") + "</button></div>", "tag");
-}
-function formGrille(nom) {
-  const c = clientDe(nom); if (!c) return;
-  const g = [["Nouvelle", "Nouvelle grille"], ["Ancienne", "Ancienne grille"]];
-  let h = champ("gGr", "Grille tarifaire", '<select id="gGr" onchange="majGrille(' + jsq(nom) + ')">' + g.map(o => '<option value="' + o[0] + '"' + (o[0] === "Nouvelle" ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select>");
-  h += '<div id="gDuB">' + champ("gDu", "Début du nouveau contrat", inp("gDu", c.grille === "Nouvelle" ? c.grilleDu : auj(), "date", 'onchange="majGrille(' + jsq(nom) + ')"'), "Les gardes qui commencent avant cette date gardent l'ancienne grille.") + "</div>";
-  h += '<div class="legend" id="gInfo" role="status"></div><button class="btn pri full" id="gOk" onclick="validerGrille(' + jsq(nom) + ')">Enregistrer</button>';
-  ouvrir("Tarifs de " + esc(nom), h);
-  majGrille(nom);
-}
-// Gardes déjà notées dont le prix va changer (celles qui ont un prix sur devis ne bougent pas)
-function gardesTouchees(c, grille, du) {
-  return D.prestations.filter(p => p.client === c.nom && p.debut && !estNb(p.devis) && p.statut !== "Annulé" && !/^Pré/.test(p.service) &&
-    nouvelleLe(grille, du, p.debut) !== nouvelleLe(c.grille, c.grilleDu, p.debut));
-}
-function majGrille(nom) {
-  const c = clientDe(nom), g = val("gGr"), du = g === "Nouvelle" ? val("gDu") : "";
-  $("gDuB").hidden = g !== "Nouvelle";
-  const L = gardesTouchees(c, g, du), paye = L.filter(p => nb(p.solde) || nb(p.acompte) || p.statut === "Payé").length;
-  $("gInfo").innerHTML = (L.length ? "Le prix va être recalculé pour : " + L.map(p => esc(periode(p.debut, p.fin))).join(", ") + "." : "Aucune garde déjà notée ne change de prix.") +
-    (paye ? '<div class="warn">' + (paye > 1 ? paye + " de ces gardes ont déjà un paiement." : "Une de ces gardes a déjà un paiement.") + "</div>" : "");
-}
-function validerGrille(nom) {
-  const c = clientDe(nom), grille = val("gGr"), du = grille === "Nouvelle" ? val("gDu") : "";
-  if (grille === "Nouvelle" && !du && c.grille === "Ancienne" && D.prestations.some(p => p.client === nom)) return faute("gDu", "Quel jour commence le nouveau contrat ?");
-  if (grille === c.grille && du === c.grilleDu) return toast("Rien n'a changé");
-  ecrire("grille", { client: nom, grille, du }, $("gOk")).then(ok => { if (ok) rouvrirClient(nom); });
-}
+const regleGrille = () => (D.reglages.nouvelleLe ? "Choisie toute seule : réservée avant le " + dNum(D.reglages.nouvelleLe) + ", ancienne grille, sinon nouvelle." : "");
 
 /* ───────── Clés chez moi ───────── */
 const cleDe = nom => (D.cles || {})[nom] || null;
@@ -1296,7 +1261,8 @@ function formPaiement(r, encaisser) {
   h += '<div class="f2">' + champ("pAc", "Acompte", inp("pAc", p.acompte, "text", 'inputmode="decimal" placeholder="0" oninput="autoDate(\'pDa\',this);majPaiement()"')) + champ("pDa", "Acompte reçu le", inp("pDa", p.dAcompte, "date", 'onchange="majPaiement()"')) + "</div>";
   h += champ("pMo", "Mode de paiement", '<select id="pMo">' + opt(D.listes.modes, p.mode) + "</select>");
   h += champ("pFa", "N° de facture", inp("pFa", p.facture, "text", 'autocapitalize="characters"'), p.facture ? "" : '<span class="qk" style="margin:0"><button type="button" onclick="$(\'pFa\').value=\'' + prochaineFacture() + '\'">Proposer ' + prochaineFacture() + "</button></span>");
-  h += '<details class="more"><summary>' + ic("d") + 'Plus de réglages</summary>' + champ("pDe", "Nombre de déplacements", inp("pDe", p.depl, "text", 'inputmode="numeric" placeholder="1 par visite (' + esc(nb(p.visites)) + ')"'), "Sert au calcul de l'essence (aller-retour).") + "</details>";
+  h += '<details class="more"><summary>' + ic("d") + 'Plus de réglages</summary>' + champ("pDe", "Nombre de déplacements", inp("pDe", p.depl, "text", 'inputmode="numeric" placeholder="1 par visite (' + esc(nb(p.visites)) + ')"'), "Sert au calcul de l'essence (aller-retour).") +
+    (nb(D.v) >= 6 ? champ("pGr", "Grille tarifaire", '<select id="pGr">' + ["Ancienne", "Nouvelle"].map(g => "<option" + (g === p.grille ? " selected" : "") + ">" + g + "</option>").join("") + "</select>", regleGrille() + " Si tu la changes, le prix est recalculé en enregistrant.") : "") + "</details>";
   h += '<button class="btn pri full gd" id="pOk" onclick="validerPaiement(' + p.r + ')">Enregistrer</button>';
   ouvrir(esc((encaisser ? "Encaisser · " : "") + p.animal + " · " + (p.client || "?")), h);
   $("sheet").dataset.prixGrille = prixGrille;
@@ -1322,6 +1288,7 @@ function majPaiement() {
 function validerPaiement(r) {
   const p = D.prestations.find(x => x.r === r);
   const set = { statut: val("pSt"), devis: valN("pDv"), acompte: valN("pAc"), dAcompte: val("pDa"), solde: valN("pSo"), dSolde: val("pDs"), mode: val("pMo"), facture: val("pFa"), depl: valN("pDe") };
+  if ($("pGr")) set.grille = val("pGr");
   for (const [k, id] of [["devis", "pDv"], ["solde", "pSo"], ["acompte", "pAc"], ["depl", "pDe"]]) if (set[k] !== "" && !(set[k] >= 0)) return faute(id, "Écris un nombre, par exemple 12,50");
   if (nb(set.acompte) > 0 && !set.dAcompte) return faute("pDa", "Quel jour as-tu reçu l'acompte ?");
   if (nb(set.solde) > 0 && !set.dSolde) return faute("pDs", "Quel jour as-tu reçu le solde ?");
@@ -1403,7 +1370,6 @@ function formClient(r) {
   h += champ("cAd", "Adresse (n° et rue)", inp("cAd", x.adresse));
   h += '<div class="f2">' + champ("cCp", "Code postal", inp("cCp", x.cp, "text", 'inputmode="numeric"')) + champ("cVi", "Ville", inp("cVi", x.ville)) + "</div>";
   h += '<div class="f2">' + champ("cTy", "Type de client", '<select id="cTy">' + opt(D.listes.typeClient, x.type) + "</select>") + champ("cSo", "Nous a trouvés via", '<select id="cSo">' + opt(D.listes.canaux, x.source) + "</select>") + "</div>";
-  if (!c && deuxGrilles()) h += champ("cGr", "Grille tarifaire", '<select id="cGr"><option value="Nouvelle">Nouvelle grille</option><option value="Ancienne">Ancienne grille</option></select>', "Nouvelle pour un nouveau client. Ancienne seulement s'il a déjà un contrat signé à l'ancien tarif.");
   h += champ("cAv", "Avis laissé ?", '<select id="cAv">' + opt(D.listes.avis, x.avis) + "</select>");
   h += champ("cNt", "Notes", '<textarea id="cNt" rows="2">' + esc(x.notes) + "</textarea>");
   h += '<details class="more"><summary>' + ic("d") + 'Km</summary>' + champ("cKm", "Km corrigé à la main", inp("cKm", x.kmMain, "text", 'inputmode="decimal" placeholder="' + (c && estNb(c.kmAuto) ? "Calcul auto : " + String(c.kmAuto).replace(".", ",") + " km" : "Calcul auto à la synchro") + '"'), "Vide = km calculés automatiquement depuis la maison.") + "</details>";
@@ -1414,7 +1380,6 @@ function validerClient(r) {
   const c = r ? D.clients.find(x => x.r === r) : null;
   const set = { nom: c ? c.nom : val("cNo"), tel: val("cTe"), email: val("cEm"), adresse: val("cAd"), cp: val("cCp"), ville: val("cVi"), type: val("cTy"), source: val("cSo"), avis: val("cAv"), notes: val("cNt"), kmMain: valN("cKm") };
   if (c && telJoli(c.tel) === set.tel) set.tel = c.tel;
-  if ($("cGr")) set.grille = val("cGr");
   if (!set.nom) return faute("cNo", "Écris le nom du client");
   if (set.kmMain !== "" && !(set.kmMain >= 0)) return faute("cKm", "Écris un nombre, par exemple 4,5");
   ecrire("client", c ? { r: c.r, nom: c.nom, set } : { set }, $("cOk")).then(ok => { if (ok) { fermer(); FI.vue = "clients"; if (TAB === "fiches") rendre(); } });
@@ -1466,24 +1431,24 @@ function ouvrirMenu() {
   let h = '<div class="card l">' + (D ? ligneMenu("feuille", "Ouvrir le Google Sheets", "Tout ce que tu saisis ici est écrit dedans", "window.open('" + esc(D.fichier) + "','_blank','noopener')") + ligneMenu("tag", "Tarifs", "Nouvelle et ancienne grille", "ficheTarifs()") + ligneMenu("rep", "Synchroniser l'agenda", "Sinon c'est automatique, toutes les 5 min", "synchroniser(this)") : "") +
     ligneMenu("qr", "Connecter un autre téléphone", "QR code ou lien de connexion", "partager()") + ligneMenu("cle", "Adresse du script et clé", "Pour changer de connexion", "ouvrirConnexion()") + "</div>";
   if (D) {
-    if (nb(D.v) < 5) h += '<div class="al o">Le script du Google Sheets est en version ' + nb(D.v) + " : la version 5 (App.gs) reste à déployer. L'appli marche, mais le choix de la grille tarifaire n'est pas encore disponible.</div>";
+    if (nb(D.v) < 6) h += '<div class="al o">Le script du Google Sheets est en version ' + nb(D.v) + " : la version 6 (App.gs) reste à déployer. L'appli marche, mais tu ne peux pas encore corriger la grille tarifaire d'une garde.</div>";
     h += sec("Google Sheets", kv("Dernière synchro agenda", esc(dhLisible(s.quand) || "-")) + kv("Résultat", esc(sansEmo(s.texte))) + kv("Taux URSSAF", esc(tauxTxt()) + " %") + kv("Consommation", esc(String(R.conso).replace(".", ",")) + " L/100 km") + kv("Essence", esc(nb(R.essence).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 3 })) + " €/L")) +
       '<p class="legend">Ces valeurs se changent dans l\'onglet Réglages du classeur.</p>';
   }
-  ouvrir("Menu", h + '<p class="note"><img src="logo.svg" alt="Paw\'Sitive" width="1500" height="368" style="display:block;width:140px;height:auto;margin:0 auto 6px">Version 13</p>');
+  ouvrir("Menu", h + '<p class="note"><img src="logo.svg" alt="Paw\'Sitive" width="1500" height="368" style="display:block;width:140px;height:auto;margin:0 auto 6px">Version 14</p>');
 }
 function ficheTarifs(ancienne) {
-  const p = x => (estNb(x) ? eur(x) : "-"), R = D.reglages, deux = deuxGrilles(), anc = ancienne === true || !deux;
+  const p = x => (estNb(x) ? eur(x) : "-"), R = D.reglages, deux = nb(D.v) >= 5, le = R.nouvelleLe ? dNum(R.nouvelleLe) : "", anc = ancienne === true || !deux;
   const ferie = "Jour férié : +" + Math.round(nb(R.ferie) * 100) + " %. Pré-visite gratuite. ";
   const table = (tetes, L) => '<div class="card"><table class="tf"><thead><tr>' + tetes.map(t => "<th>" + t + "</th>").join("") + "</tr></thead><tbody>" + L.map(l => "<tr>" + l.map(x => "<td>" + x + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
   let h = deux ? '<div class="seg"><button class="' + (anc ? "" : "on") + '" onclick="ficheTarifs(false)">Nouvelle grille</button><button class="' + (anc ? "on" : "") + '" onclick="ficheTarifs(true)">Ancienne grille</button></div>' : "";
   if (anc) {
     h += table(["Service", "0 à 5 km", "5 à 10", "10 à 15"], D.services.filter(s => nb(s.z1) || nb(s.z2) || nb(s.z3)).map(s => [esc(s.nom), p(s.z1), p(s.z2), p(s.z3)])) +
-      '<p class="legend">' + (deux ? "Pour les contrats déjà signés. " : "") + ferie + "Autre demande et plus de 15 km : sur devis. ";
+      '<p class="legend">' + (deux ? (le ? "Pour les visites réservées avant le " + le + ", même si elles ont lieu après. " : "") : "") + ferie + "Autre demande et plus de 15 km : sur devis. ";
   } else {
     const k = nb(R.kmCompris);
     h += table(["Service", "Jusqu'à " + km(k)], D.services.filter(s => nb(s.nouv)).map(s => [esc(s.nom), p(s.nouv)])) +
-      '<p class="legend">Pour les nouveaux clients et les nouveaux contrats. Au-delà de ' + km(k) + " : + " + eur(nb(R.parKm)) + " par km commencé et par visite, compté sur l'aller, jusqu'à " + km(kmMax()) + ". Plus loin : sur devis. " + ferie + "Tout le reste est sur devis. ";
+      '<p class="legend">' + (le ? "Pour les visites réservées à partir du " + le + ". " : "") + "Au-delà de " + km(k) + " : + " + eur(nb(R.parKm)) + " par km commencé et par visite, compté sur l'aller, jusqu'à " + km(nb(R.kmMax) || 20) + ". Plus loin : sur devis. " + ferie + "Tout le reste est sur devis. ";
   }
   ouvrir("Tarifs", h + "Les prix se changent dans l'onglet Tarifs du Google Sheets.</p>", "", deux && ancienne !== undefined);
 }
