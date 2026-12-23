@@ -1,4 +1,4 @@
-const V = 'pawsitive-v9';
+const V = 'pawsitive-v10';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './figtree.woff2', './logo.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // Seulement nos anciens caches : les autres applis de tonyn02.github.io partagent le même espace

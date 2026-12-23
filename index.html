@@ -1427,7 +1427,7 @@ function ouvrirMenu() {
     h += sec("Google Sheets", kv("Dernière synchro agenda", esc(dhLisible(s.quand) || "-")) + kv("Résultat", esc(sansEmo(s.texte))) + kv("Taux URSSAF", esc(tauxTxt()) + " %") + kv("Consommation", esc(String(R.conso).replace(".", ",")) + " L/100 km") + kv("Essence", esc(nb(R.essence).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 3 })) + " €/L")) +
       '<p class="legend">Ces valeurs se changent dans l\'onglet Réglages du classeur.</p>';
   }
-  ouvrir("Menu", h + '<p class="note"><img src="logo.svg" alt="Paw\'Sitive" width="1500" height="368" style="display:block;width:140px;height:auto;margin:0 auto 6px">Version 9</p>');
+  ouvrir("Menu", h + '<p class="note"><img src="logo.svg" alt="Paw\'Sitive" width="1500" height="368" style="display:block;width:140px;height:auto;margin:0 auto 6px">Version 10</p>');
 }
 function ficheTarifs() {
   const p = x => (estNb(x) ? eur(x) : "-");
